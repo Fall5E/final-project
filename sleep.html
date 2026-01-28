@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Sleep</title>
+	<style>
+		:root { --white:#FFFFFF; --bg:#0A1223; --card:#2D3240; --deep:#070D1A; }
+		*{box-sizing:border-box}
+		body{margin:0;min-height:100vh;background:var(--bg);color:var(--white);font-family:'Segoe UI',Tahoma,Verdana,sans-serif}
+
+		.header{max-width:1200px;margin:24px auto 16px;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+		.welcome{font-weight:800;letter-spacing:.8px;line-height:1.2}
+		.nav{display:flex;gap:18px;flex-wrap:wrap}
+		.nav a{text-decoration:none;color:#fff;font-weight:700;letter-spacing:.6px;opacity:.9}
+		.nav a:hover{opacity:1}
+
+		.container{max-width:900px;margin:48px auto;padding:0 24px;display:grid;place-items:center}
+		.panel{width:100%;background:var(--bg);border:1px solid var(--card);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5);padding:32px 24px;position:relative;min-height:520px;display:flex;flex-direction:column;gap:16px}
+
+		.add-btn{appearance:none;border:1px solid rgba(255,255,255,.25);background:var(--deep);color:#fff;padding:10px 14px;border-radius:10px;font-weight:800;letter-spacing:.5px;cursor:pointer}
+		.add-btn:hover{transform:translateY(-1px)}
+		.top-controls{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+		.top-controls .date-controls{margin-bottom:0;flex:1}
+
+		.title{font-size:clamp(28px,5vw,42px);font-weight:900;letter-spacing:.8px;margin-bottom:4px;text-align:center}
+		.date-controls{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:10px;background:#1c2232;border-radius:10px;border:1px solid rgba(255,255,255,.12)}
+		.date-btn{appearance:none;border:1px solid rgba(255,255,255,.2);background:var(--deep);color:#fff;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:16px}
+		.date-btn:hover{transform:translateY(-1px)}
+		.date-display{flex:1;text-align:center;font-weight:700;letter-spacing:.5px;font-size:15px}
+		.date-input{background:#0a1223;border:1px solid rgba(255,255,255,.2);border-radius:8px;color:#fff;padding:8px 12px;font-weight:700;cursor:pointer}
+
+		.sleep-visual{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+		.sleep-illustration{width:280px;height:auto;margin:20px 0}
+
+		.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,18,35,.6);backdrop-filter:blur(4px);z-index:100}
+		.modal.show{display:grid}
+		.modal-card{width:min(440px,92vw);background:var(--card);border:1px solid rgba(255,255,255,.16);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.6);padding:18px}
+		.modal-label{font-weight:700;margin-bottom:8px}
+		.modal-input{width:100%;background:#1c2232;border:1px solid rgba(255,255,255,.2);border-radius:10px;color:#fff;padding:12px 14px;font-size:16px;margin-bottom:12px}
+		.helper{font-size:13px;opacity:.8;margin-bottom:12px}
+		.modal-actions{display:flex;gap:10px}
+		.modal-btn{appearance:none;border:none;border-radius:10px;font-weight:700;cursor:pointer;padding:10px 20px;flex:1}
+		.modal-btn.ok{background:#3BAAD8;color:#000}
+		.modal-btn.cancel{background:#2d4a5a;color:#fff}
+
+		.sleep-history{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:16px}
+		.sleep-entry{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);font-weight:600}
+	</style>
+</head>
+<body>
+	<header class="header">
+		<div class="welcome">WELCOME BACK,<br>MUHAMMAD NAUFAL N.S.</div>
+		<nav class="nav">
+			<a href="dashboard.html">HOME</a>
+			<a href="stats.html">STATS</a>
+			<a href="hydration.html">HYDRATION</a>
+			<a href="sleep.html">SLEEP</a>
+			<a href="steps.html">STEPS</a>
+			<a href="meals.html">MEALS</a>
+			<a href="work.html">WORK</a>
+			<a href="still_on_working.html">ANALYTIC</a>
+			<a href="tips.html">TIPS</a>
+			<a href="notes.html">NOTES</a>
+		</nav>
+	</header>
+
+	<div class="container">
+		<div class="panel">
+			<div class="top-controls">
+				<div class="date-controls">
+					<button class="date-btn" id="prevDay">◀</button>
+					<input type="date" class="date-input" id="dateInput">
+					<div class="date-display" id="dateDisplay">Today</div>
+					<button class="date-btn" id="nextDay">▶</button>
+				</div>
+				<button class="add-btn" id="addBtn">ADD SLEEP</button>
+			</div>
+			<div class="sleep-visual">
+				<div class="title" id="sleepTitle">SLEEP TODAY: 0</div>
+				<img class="sleep-illustration" src="assets/images/bobo.png" alt="Sleep illustration">
+			</div>
+			<div class="sleep-history" id="sleepEntriesList"></div>
+			<div class="sleep-history" id="sleepDailyHistory"></div>
+		</div>
+	</div>
+
+	<!-- Modal -->
+	<div class="modal" id="modal">
+		<div class="modal-card">
+			<div class="modal-label">Sleep duration (hours)</div>
+			<input class="modal-input" id="hoursInput" type="number" min="0" max="24" step="0.5" placeholder="e.g. 7.5" />
+			<div class="helper">Enter the number of hours you slept.</div>
+			<div class="modal-actions">
+				<button class="modal-btn ok" id="okBtn">OK</button>
+				<button class="modal-btn cancel" id="cancelBtn">Cancel</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		(function setWelcome() {
+			const el = document.querySelector('.welcome');
+			if (!el) return;
+			const profile = JSON.parse(localStorage.getItem('userProfile') || '{}');
+			const name = (profile.name || 'MUHAMMAD NAUFAL N.S.').toUpperCase();
+			el.innerHTML = `WELCOME BACK,<br>${name}`;
+		})();
+
+		const API_URL = 'http://localhost:3000/api';
+		const USER_ID = 1;
+		const modal = document.getElementById('modal');
+		const hoursInput = document.getElementById('hoursInput');
+		const okBtn = document.getElementById('okBtn');
+		const cancelBtn = document.getElementById('cancelBtn');
+		const dateInput = document.getElementById('dateInput');
+		const dateDisplay = document.getElementById('dateDisplay');
+		const prevDayBtn = document.getElementById('prevDay');
+		const nextDayBtn = document.getElementById('nextDay');
+		const sleepTitle = document.getElementById('sleepTitle');
+		const entriesContainer = document.getElementById('sleepEntriesList');
+		const historyContainer = document.getElementById('sleepDailyHistory');
+
+		let currentDate = new Date();
+		currentDate.setHours(0, 0, 0, 0);
+		let currentSleepEntries = [];
+		let sleepHistory = [];
+
+		function getDateKey(date) {
+			const year = date.getFullYear();
+			const month = String(date.getMonth() + 1).padStart(2, '0');
+			const day = String(date.getDate()).padStart(2, '0');
+			return `${year}-${month}-${day}`;
+		}
+
+		function formatDateDisplay(date) {
+			const today = new Date();
+			today.setHours(0, 0, 0, 0);
+			if (date.getTime() === today.getTime()) return 'Today';
+			const yesterday = new Date(today);
+			yesterday.setDate(yesterday.getDate() - 1);
+			if (date.getTime() === yesterday.getTime()) return 'Yesterday';
+			return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+		}
+
+		function loadSleepData() {
+			const saved = localStorage.getItem('sleep_by_date');
+			try {
+				return saved ? JSON.parse(saved) : {};
+			} catch (e) {
+				return {};
+			}
+		}
+
+		function saveSleepData(allSleep) {
+			localStorage.setItem('sleep_by_date', JSON.stringify(allSleep));
+		}
+
+		function cacheSleepEntries(dateKey, entries) {
+			const allSleep = loadSleepData();
+			allSleep[dateKey] = entries;
+			saveSleepData(allSleep);
+		}
+
+		function getLocalSleepEntries(dateKey) {
+			const allSleep = loadSleepData();
+			return allSleep[dateKey] || [];
+		}
+
+		function calculateTotalHours(entries) {
+			return entries.reduce((sum, entry) => sum + (entry.hours || 0), 0);
+		}
+
+		function renderSleepEntries() {
+			const totalHours = calculateTotalHours(currentSleepEntries);
+			sleepTitle.textContent = `TOTAL YOU'VE SLEEP TODAY = ${totalHours}`;
+			if (!entriesContainer) return;
+			if (!currentSleepEntries.length) {
+				entriesContainer.innerHTML = '<div class="sleep-entry">No entries yet for this date</div>';
+				return;
+			}
+			entriesContainer.innerHTML = currentSleepEntries.map(entry => {
+				const timestamp = entry.created_at ? new Date(entry.created_at) : new Date(entry.timestamp);
+				const label = timestamp.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+				return `<div class="sleep-entry"><span>${label}</span><span>${entry.hours} hrs</span></div>`;
+			}).join('');
+		}
+
+		function renderSleepHistory() {
+			if (!historyContainer) return;
+			if (!sleepHistory.length) {
+				historyContainer.innerHTML = '<div class="sleep-entry">No history yet</div>';
+				return;
+			}
+			historyContainer.innerHTML = sleepHistory.map(entry => {
+				const dateLabel = new Date(`${entry.date}T00:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+				const hours = entry.total_hours.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+				return `<div class="sleep-entry"><span>${dateLabel}</span><span>${hours} hrs</span></div>`;
+			}).join('');
+		}
+
+		async function loadSleepEntriesForDate(dateKey) {
+			try {
+				const response = await fetch(`${API_URL}/sleep/date/${dateKey}?user_id=${USER_ID}`);
+				if (!response.ok) throw new Error('Failed to load sleep data');
+				const data = await response.json();
+				currentSleepEntries = data.entries || [];
+				cacheSleepEntries(dateKey, currentSleepEntries);
+			} catch (error) {
+				currentSleepEntries = getLocalSleepEntries(dateKey);
+				console.debug('Sleep load fallback:', error);
+			}
+			renderSleepEntries();
+		}
+
+		async function pushSleepEntryToServer(dateKey, hours) {
+			try {
+				const response = await fetch(`${API_URL}/sleep/date/${dateKey}?user_id=${USER_ID}`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ hours })
+				});
+				if (response.ok) {
+					const data = await response.json();
+					currentSleepEntries = data.entries || [];
+					cacheSleepEntries(dateKey, currentSleepEntries);
+					renderSleepEntries();
+				}
+			} catch (error) {
+				console.debug('Sleep sync failed:', error);
+			}
+		}
+
+		async function loadSleepHistory(days = 6) {
+			try {
+				const response = await fetch(`${API_URL}/sleep/history?user_id=${USER_ID}&days=${days}`);
+				if (!response.ok) throw new Error('Failed to load sleep history');
+				const data = await response.json();
+				sleepHistory = data.history || [];
+			} catch (error) {
+				const allSleep = loadSleepData();
+				sleepHistory = Object.entries(allSleep)
+					.map(([date, entries]) => ({
+						date,
+						total_hours: calculateTotalHours(entries)
+					}))
+					.sort((a, b) => b.date.localeCompare(a.date))
+					.slice(0, days);
+				console.debug('Sleep history fallback:', error);
+			}
+			renderSleepHistory();
+		}
+
+		function updateDateDisplay() {
+			dateInput.value = getDateKey(currentDate);
+			dateDisplay.textContent = formatDateDisplay(currentDate);
+			const dateKey = getDateKey(currentDate);
+			loadSleepEntriesForDate(dateKey);
+		}
+
+		prevDayBtn.addEventListener('click', () => {
+			currentDate.setDate(currentDate.getDate() - 1);
+			updateDateDisplay();
+		});
+
+		nextDayBtn.addEventListener('click', () => {
+			currentDate.setDate(currentDate.getDate() + 1);
+			updateDateDisplay();
+		});
+
+		dateInput.addEventListener('change', (e) => {
+			const selected = new Date(e.target.value + 'T00:00:00');
+			if (!isNaN(selected.getTime())) {
+				currentDate = selected;
+				updateDateDisplay();
+			}
+		});
+
+		function openModal() {
+			modal.classList.add('show');
+			hoursInput.value = '';
+			setTimeout(() => hoursInput.focus(), 50);
+		}
+
+		function closeModal() {
+			modal.classList.remove('show');
+		}
+
+		okBtn.addEventListener('click', async () => {
+			const hours = parseFloat(hoursInput.value);
+			if (isNaN(hours) || hours < 0 || hours > 24) {
+				alert('Please enter a valid number of hours (0-24).');
+				return;
+			}
+			const dateKey = getDateKey(currentDate);
+			currentSleepEntries.push({ hours, timestamp: Date.now() });
+			cacheSleepEntries(dateKey, currentSleepEntries);
+			renderSleepEntries();
+			closeModal();
+			await pushSleepEntryToServer(dateKey, hours);
+			await loadSleepHistory();
+		});
+
+		cancelBtn.addEventListener('click', closeModal);
+		document.getElementById('addBtn').addEventListener('click', openModal);
+		document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+		modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+		hoursInput.addEventListener('keydown', e => { if (e.key === 'Enter') okBtn.click(); });
+
+		updateDateDisplay();
+		loadSleepHistory();
+	</script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Steps</title>
+  <style>
+    :root { --white:#FFFFFF; --bg:#0A1223; --card:#2D3240; --deep:#070D1A; }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:var(--bg);color:var(--white);font-family:'Segoe UI',Tahoma,Verdana,sans-serif}
+
+    .header{max-width:1200px;margin:24px auto 16px;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+    .welcome{font-weight:800;letter-spacing:.8px;line-height:1.2}
+    .nav{display:flex;gap:18px;flex-wrap:wrap}
+    .nav a{text-decoration:none;color:#fff;font-weight:700;letter-spacing:.6px;opacity:.9}
+    .nav a:hover{opacity:1}
+
+    .container{max-width:900px;margin:48px auto;padding:0 24px;display:grid;place-items:center}
+    .panel{width:100%;background:linear-gradient(180deg,#1e2433,var(--card));border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5);padding:32px 24px;position:relative;min-height:600px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+
+    .add-btn{position:absolute;top:16px;right:16px;appearance:none;border:1px solid rgba(255,255,255,.25);background:var(--deep);color:#fff;padding:8px 12px;border-radius:8px;font-weight:800;letter-spacing:.5px;cursor:pointer}
+    .add-btn:hover{transform:translateY(-1px)}
+
+    .history-panel{max-width:900px;margin:16px auto 42px;padding:20px 24px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(13,16,26,.9),rgba(30,36,51,.85));box-shadow:0 10px 40px rgba(0,0,0,.35)}
+    .history-title{font-size:18px;font-weight:700;margin-bottom:12px;letter-spacing:.4px}
+    .history-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+    .history-item{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;letter-spacing:.3px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.04)}
+    .history-item span:last-child{font-size:16px}
+
+    .title{font-size:clamp(28px,5vw,42px);font-weight:900;letter-spacing:.8px;text-align:center}
+    .date-pill{display:inline-flex;align-items:center;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:var(--deep);color:rgba(255,255,255,.85);font-size:14px;letter-spacing:.5px}
+    .icon-image{width:280px;height:280px;margin:24px 0}
+    .icon-image img{width:100%;height:100%;object-fit:contain}
+
+    .modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,18,35,.6);backdrop-filter:blur(4px);z-index:100}
+    .modal.show{display:grid}
+    .modal-card{width:min(420px,92vw);background:var(--card);border:1px solid rgba(255,255,255,.16);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.6);padding:18px}
+    .modal-label{font-weight:700;margin-bottom:8px}
+    .modal-input{width:100%;background:#1c2232;border:1px solid rgba(255,255,255,.2);border-radius:10px;color:#fff;padding:12px 14px;font-size:16px;margin-bottom:12px}
+    .modal-actions{display:flex;gap:10px}
+    .modal-btn{appearance:none;border:none;border-radius:10px;font-weight:700;cursor:pointer;padding:10px 20px;flex:1}
+    .modal-btn.ok{background:#8af3ff;color:#000}
+    .modal-btn.cancel{background:#2d4a5a;color:#fff}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="welcome">WELCOME BACK,<br>MUHAMMAD NAUFAL N.S.</div>
+    <nav class="nav">
+      <a href="dashboard.html">HOME</a>
+      <a href="stats.html">STATS</a>
+      <a href="hydration.html">HYDRATION</a>
+      <a href="sleep.html">SLEEP</a>
+      <a href="steps.html">STEPS</a>
+      <a href="meals.html">MEALS</a>
+      <a href="work.html">WORK</a>
+      <a href="still_on_working.html">ANALYTIC</a>
+      <a href="tips.html">TIPS</a>
+      <a href="notes.html">NOTES</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="panel">
+      <button class="add-btn" id="addBtn">ADD STEPS</button>
+      <div class="date-pill" id="dateLabel">Loading date...</div>
+      <div class="title">STEPS TODAY: <span id="stepsValue">0</span></div>
+      <div class="icon-image">
+        <img src="assets/images/stepss.png" alt="Steps illustration" />
+      </div>
+    </div>
+  </div>
+
+  <div class="history-panel">
+    <div class="history-title">Recent steps</div>
+    <ul class="history-list" id="stepsHistoryList">
+      <li class="history-item">Loading history…</li>
+    </ul>
+  </div>
+
+  <!-- Custom Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <div class="modal-label">Enter steps:</div>
+      <input class="modal-input" id="stepsInput" type="number" min="0" placeholder="e.g. 1000" />
+      <div class="modal-actions">
+        <button class="modal-btn ok" id="okBtn">OK</button>
+        <button class="modal-btn cancel" id="cancelBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function setWelcome() {
+      const el = document.querySelector('.welcome');
+      if (!el) return;
+      const profile = JSON.parse(localStorage.getItem('userProfile') || '{}');
+      const name = (profile.name || 'MUHAMMAD NAUFAL N.S.').toUpperCase();
+      el.innerHTML = `WELCOME BACK,<br>${name}`;
+    })();
+
+    const API_URL = 'http://localhost:3000/api';
+    const USER_ID = 1;
+    const stepsVal = document.getElementById('stepsValue');
+    const dateLabel = document.getElementById('dateLabel');
+    const historyList = document.getElementById('stepsHistoryList');
+
+    function getDateKey(d = new Date()) {
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+    function formatDate(d = new Date()) {
+      return d.toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric', year:'numeric' });
+    }
+
+    function formatHistoryDate(dateStr) {
+      const date = new Date(`${dateStr}T00:00:00`);
+      return date.toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' });
+    }
+
+    function loadTotals() {
+      try { return JSON.parse(localStorage.getItem('steps_by_date') || '{}'); }
+      catch { return {}; }
+    }
+    function saveTotals(map) { localStorage.setItem('steps_by_date', JSON.stringify(map)); }
+
+    let totals = loadTotals();
+    let todayKey = getDateKey();
+    const lastReset = localStorage.getItem('steps_last_reset_date');
+    if (lastReset !== todayKey) {
+      totals = loadTotals();
+      totals[todayKey] = 0;
+      localStorage.setItem('steps_last_reset_date', todayKey);
+      saveTotals(totals);
+    }
+    if (totals[todayKey] == null) totals[todayKey] = 0;
+    stepsVal.textContent = totals[todayKey];
+    dateLabel.textContent = formatDate();
+
+    async function pushStepsToServer(dateKey, value) {
+      try {
+        await fetch(`${API_URL}/steps/date/${dateKey}?user_id=${USER_ID}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ steps_total: value })
+        });
+      } catch (error) {
+        console.debug('Unable to sync steps:', error);
+      }
+    }
+
+    async function fetchStepsFromServer(dateKey) {
+      try {
+        const response = await fetch(`${API_URL}/steps/date/${dateKey}?user_id=${USER_ID}`);
+        if (!response.ok) throw new Error('Failed to load steps');
+        const data = await response.json();
+        if (typeof data.steps_total === 'number') {
+          totals[dateKey] = data.steps_total;
+          stepsVal.textContent = data.steps_total;
+          saveTotals(totals);
+        }
+      } catch (error) {
+        console.debug('Steps sync failed:', error);
+      }
+    }
+
+    function getLocalHistory(days = 6) {
+      return Object.entries(totals)
+        .sort((a, b) => b[0].localeCompare(a[0]))
+        .slice(0, days)
+        .map(([date, steps]) => ({ date, steps_total: steps }));
+    }
+
+    function renderStepsHistory(entries) {
+      if (!historyList) return;
+      if (!entries || entries.length === 0) {
+        historyList.innerHTML = '<li class="history-item">No steps recorded yet</li>';
+        return;
+      }
+      historyList.innerHTML = entries.map(entry => (
+        `<li class="history-item"><span>${formatHistoryDate(entry.date)}</span><span>${entry.steps_total.toLocaleString()}</span></li>`
+      )).join('');
+    }
+
+    async function loadStepsHistory(days = 6) {
+      if (!historyList) return;
+      try {
+        const response = await fetch(`${API_URL}/steps/history?user_id=${USER_ID}&days=${days}`);
+        if (!response.ok) throw new Error('Failed to load history');
+        const data = await response.json();
+        if (Array.isArray(data.history)) {
+          renderStepsHistory(data.history);
+          return;
+        }
+      } catch (error) {
+        console.debug('Steps history fallback:', error);
+      }
+      renderStepsHistory(getLocalHistory(days));
+    }
+
+    // Modal controls
+    const modal = document.getElementById('modal');
+    const stepsInput = document.getElementById('stepsInput');
+    const okBtn = document.getElementById('okBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+
+    function openModal() {
+      modal.classList.add('show');
+      stepsInput.value = '';
+      setTimeout(() => stepsInput.focus(), 50);
+    }
+    function closeModal() {
+      modal.classList.remove('show');
+    }
+
+    // Add steps button
+    document.getElementById('addBtn').addEventListener('click', openModal);
+    cancelBtn.addEventListener('click', closeModal);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+    okBtn.addEventListener('click', async () => {
+      const val = parseInt(stepsInput.value);
+      if (isNaN(val) || val <= 0) { alert('Please enter a valid number'); return; }
+      const current = parseInt(stepsVal.textContent) || 0;
+      const newTotal = current + val;
+      stepsVal.textContent = newTotal;
+      totals[todayKey] = newTotal;
+      saveTotals(totals);
+      closeModal();
+      await pushStepsToServer(todayKey, newTotal);
+      await loadStepsHistory();
+    });
+
+    stepsInput.addEventListener('keydown', e => { if (e.key === 'Enter') okBtn.click(); });
+
+    // Auto reset after midnight
+    function scheduleMidnightReset() {
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+      const ms = nextMidnight - now;
+      setTimeout(async () => {
+        totals = loadTotals();
+        todayKey = getDateKey();
+        localStorage.setItem('steps_last_reset_date', todayKey);
+        if (totals[todayKey] == null) totals[todayKey] = 0;
+        stepsVal.textContent = totals[todayKey];
+        dateLabel.textContent = formatDate();
+        saveTotals(totals);
+        await fetchStepsFromServer(todayKey);
+        await loadStepsHistory();
+        scheduleMidnightReset();
+      }, ms);
+    }
+    scheduleMidnightReset();
+
+    // Initial sync
+    fetchStepsFromServer(todayKey);
+    loadStepsHistory();
+  </script>
+</body>
+</html>

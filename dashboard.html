@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Dashboard</title>
+	<style>
+		:root {
+			--bg: #0c111b;
+			--bg-2: #0a0f18;
+			--panel: #101827;
+			--text: #e5f0ff;
+			--muted: #9db2cc;
+			--primary-1: #2d6cf6;
+			--primary-2: #13b0ff;
+			--green: #2ee1a9;
+			--danger: #ff5a7a;
+			--glow: rgba(19, 176, 255, 0.35);
+		}
+
+		* { box-sizing: border-box; }
+		body { margin:0; background: radial-gradient(1000px 600px at 20% 10%, #141a2e 0%, #0e1426 45%, #0a0f18 100%); color: var(--text); font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; }
+
+		/* Header */
+		.header { max-width: 1200px; margin: 24px auto 10px; padding: 0 20px; display:flex; align-items:center; justify-content: space-between; }
+		.welcome { font-weight: 800; letter-spacing: 1px; }
+		.header-actions { display:flex; align-items:center; gap:16px; }
+		.nav { display:flex; gap:18px; }
+		.nav a { color: var(--muted); text-decoration:none; font-weight:700; letter-spacing:.5px; }
+		.nav a:hover { color: var(--text); }
+		.header .header-logout { border: 1px solid rgba(255,255,255,.4); background: transparent; color: var(--text); padding: 8px 16px; border-radius: 10px; font-weight: 700; letter-spacing: .5px; cursor: pointer; text-transform: uppercase; transition: background .2s ease; }
+		.header .header-logout:hover { background: rgba(255,255,255,.1); }
+
+		/* Grid */
+		.grid { max-width: 1200px; margin: 0 auto 40px; padding: 0 20px; display:grid; gap:16px; grid-template-columns: repeat(12, 1fr); }
+
+		.card { background: linear-gradient(180deg, rgba(16,24,39,.9), rgba(12,16,28,.9)); border: 1px solid rgba(255,255,255,.1); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.5), 0 0 24px var(--glow); }
+		.card.pad { padding: 16px; }
+		.title { font-weight:800; letter-spacing:.5px; }
+
+		/* Gradient chips as image banners */
+		.chip { position:relative; background: url('assets/images/banner_card.png') center/cover no-repeat; color:#fff; border-radius:12px; box-shadow: 0 10px 26px var(--glow); overflow:hidden; }
+		.chip .inner { padding:16px; display:flex; align-items:center; gap:12px; }
+		.chip .chip-icon { width:26px; height:26px; object-fit:contain; filter: drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
+		.chip .chip-title { font-weight:900; letter-spacing:1px; text-transform:uppercase; }
+		.chip .chip-sub { font-size:12px; letter-spacing:.5px; opacity:.9; margin-top:4px; }
+		.chip .count { position:absolute; top:10px; right:14px; font-weight:800; letter-spacing:.5px; }
+
+		/* Profile card */
+		.profile { grid-column: span 4; background: linear-gradient(135deg, #0066cc 0%, #00a8ff 100%); border: none; box-shadow: 0 20px 40px rgba(0, 102, 204, 0.4); position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 0; }
+		.profile::before { content: ''; position: absolute; top: -50%; right: -50%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(255,255,255,.08), transparent); border-radius: 50%; }
+		.profile .container { position: relative; z-index: 1; padding: 20px; display: flex; align-items: center; gap: 20px; flex: 1; }
+		.profile .avatar-section { position: relative; flex-shrink: 0; }
+		.profile .avatar { width: 90px; height: 90px; border-radius: 12px; background: #fff; border: none; background-size: cover; background-position: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+		.profile .avatar:hover { transform: scale(1.05); }
+		.profile .avatar.placeholder { display: flex; align-items: center; justify-content: center; font-size: 40px; }
+		.profile .upload-btn { position: absolute; bottom: 2px; right: 2px; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 12px rgba(0,0,0,.2); opacity: 0; transition: opacity 0.2s ease; }
+		.profile .avatar-section:hover .upload-btn { opacity: 1; }
+		.profile .info { flex: 1; }
+		.profile .name { font-weight: 900; font-size: 22px; letter-spacing: 1px; color: #fff; text-transform: uppercase; margin: 0 0 4px 0; }
+		.profile .email { font-size: 13px; color: rgba(255,255,255,.95); letter-spacing: 0.5px; margin-bottom: 10px; }
+		.profile .stats { display: flex; gap: 20px; }
+		.profile .stat-item { display: flex; align-items: center; gap: 4px; }
+		.profile .stat-label { font-size: 11px; color: rgba(255,255,255,.9); text-transform: uppercase; letter-spacing: 0.5px; }
+		.profile .stat-value { font-size: 16px; font-weight: 900; color: #fff; }
+		.profile .progress-section { padding: 0 20px 16px 20px; position: relative; z-index: 1; }
+		.profile .progress-label { font-size: 11px; color: rgba(255,255,255,.9); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+		.profile .progress { height: 8px; border-radius: 8px; background: rgba(255,255,255,.3); position: relative; overflow: hidden; }
+		.profile .progress > span { position: absolute; inset: 0; width: 70%; background: #fff; border-radius: 8px; }
+
+		.profile-settings {
+			padding: 0 20px 20px 20px;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			border-top: 1px solid rgba(255,255,255,.2);
+		}
+
+		.profile-settings-title {
+			font-size: 12px;
+			letter-spacing: 0.6px;
+			text-transform: uppercase;
+			color: rgba(255,255,255,.85);
+		}
+
+		.profile-settings form {
+			display: grid;
+			gap: 8px;
+		}
+
+		.profile-settings label {
+			display: flex;
+			flex-direction: column;
+			font-size: 11px;
+			letter-spacing: 0.4px;
+			color: rgba(255,255,255,.75);
+		}
+
+		.profile-settings input {
+			padding: 8px 10px;
+			border-radius: 8px;
+			border: 1px solid rgba(255,255,255,.25);
+			background: rgba(255,255,255,.08);
+			color: #fff;
+			font-size: 13px;
+		}
+
+		.profile-settings input:disabled {
+			background: rgba(255,255,255,.03);
+			border-color: rgba(255,255,255,.15);
+			color: rgba(255,255,255,.4);
+		}
+
+		.profile-actions {
+			display: flex;
+			gap: 8px;
+			flex-wrap: wrap;
+		}
+
+		.profile-actions button {
+			flex: 1;
+			border: none;
+			border-radius: 8px;
+			padding: 10px;
+			font-weight: 700;
+			font-size: 13px;
+			cursor: pointer;
+			letter-spacing: 0.5px;
+			text-transform: uppercase;
+		}
+
+		.profile-actions button.save {
+			background: linear-gradient(90deg, var(--primary-1), var(--primary-2));
+			color: #fff;
+			box-shadow: 0 8px 24px rgba(19, 176, 255, 0.35);
+		}
+
+		.profile-actions button.logout {
+			background: rgba(255,255,255,.18);
+			color: #fff;
+		}
+
+		.profile-actions button.danger {
+			background: rgba(255, 90, 122, .95);
+			color: #fff;
+		}
+
+		.profile-feedback {
+			font-size: 12px;
+			color: #9db2cc;
+			min-height: 18px;
+		}
+
+		/* Chips row */
+		.chip1 { grid-column: 5 / span 2; grid-row: 1; }
+		.chip2 { grid-column: 7 / span 2; grid-row: 1; }
+		.chip3 { grid-column: 9 / span 2; grid-row: 1; }
+		.chip4 { grid-column: 11 / span 2; grid-row: 1; }
+
+		/* Stat blocks */
+		.stat { grid-column: span 2; position: relative; padding: 12px; border: 1px solid rgba(255,255,255,.15); display: flex; flex-direction: column; justify-content: space-between; }
+		.stat:nth-of-type(9) { grid-column: 5 / span 2; grid-row: 2; }
+		.stat:nth-of-type(10) { grid-column: 7 / span 2; grid-row: 2; }
+		.stat:nth-of-type(11) { grid-column: 9 / span 2; grid-row: 2; }
+		.stat:nth-of-type(12) { grid-column: 11 / span 2; grid-row: 2; }
+		.stat .title { font-weight: 800; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+		.stat .value { font-size: 20px; font-weight: 900; color: #fff; margin-bottom: 2px; }
+		.stat .description { font-size: 9px; color: #7C7C7C; letter-spacing: 0.5px; text-transform: uppercase; }
+		.stat .icon { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 6px; background: linear-gradient(135deg, #0066cc, #00a8ff); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; }
+
+		/* Music Player */
+		.music-player { grid-column: 1 / span 4; background: #2D3240; border: none; padding: 16px; display: flex; align-items: flex-start; gap: 16px; }
+		.music-player .album-cover { width: 80px; height: 80px; border-radius: 8px; background: #1a1a1a; overflow: hidden; flex-shrink: 0; }
+		.music-player .album-cover img { width: 100%; height: 100%; object-fit: cover; }
+		.music-player .player-info { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+		.music-player .track-name { font-weight: 900; font-size: 14px; color: #FFFFFF; text-transform: uppercase; letter-spacing: 1px; margin: 0; }
+		.music-player .track-artist { font-size: 11px; color: #7C7C7C; letter-spacing: 0.5px; margin: 0; }
+		.music-player .progress-container { width: 100%; }
+		.music-player .progress-bar { width: 100%; height: 4px; background: #555; border-radius: 2px; cursor: pointer; overflow: hidden; }
+		.music-player .progress-fill { display: block; height: 100%; background: #FFFFFF; border-radius: 2px; width: 0%; }
+		.music-player .controls { display: flex; gap: 10px; justify-content: center; width: 100%; margin-top: 8px; }
+		.music-player button { appearance: none; border: none; background: transparent; color: #FFFFFF; font-size: 20px; cursor: pointer; padding: 6px; transition: all 0.2s ease; }
+		.music-player button:hover { transform: scale(1.15); opacity: 0.8; }
+
+		/* Quick stats */
+		.quick { grid-column: span 4; display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; }
+		.qcell { padding:12px; border:1px solid rgba(255,255,255,.14); border-radius:8px; background:#0f172a; text-align:center; }
+		.qlabel { color:var(--muted); font-size:12px; }
+		.qvalue { font-size:20px; font-weight:900; }
+
+		/* Today work */
+		.work { grid-column: span 8; height: 320px; overflow: auto; display: flex; flex-direction: column; }
+		.work .title { flex-shrink: 0; }
+		.work table { width:100%; border-collapse: collapse; }
+		.work th, .work td { padding:10px; border-bottom: 1px solid rgba(255,255,255,.08); font-size:14px; }
+		.work::-webkit-scrollbar { width: 8px; }
+		.work::-webkit-scrollbar-track { background: transparent; }
+		.work::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 4px; }
+		.work::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.15); }
+		.toggle { width:34px; height:18px; border-radius:18px; background:#1b2747; position:relative; cursor:pointer; }
+		.toggle span { position:absolute; top:2px; left:2px; width:14px; height:14px; background:#fff; border-radius:50%; transition:left .18s ease; }
+		.toggle.active { background: linear-gradient(90deg, var(--primary-1), var(--primary-2)); }
+		.toggle.active span { left:18px; }
+
+		/* Advice */
+		.advice { grid-column: span 4; background: linear-gradient(135deg, #1a44f6, #10b9ff); }
+		.advice .inner { padding:14px; }
+
+		/* Meals */
+		.meals { grid-column: span 8; height: 320px; overflow: auto; display: flex; flex-direction: column; }
+		.meals .title { flex-shrink: 0; }
+		.meals ul { margin:0; padding:0; list-style:none; }
+		.meals li { padding:10px; border-bottom:1px solid rgba(255,255,255,.08); }
+		.meals::-webkit-scrollbar { width: 8px; }
+		.meals::-webkit-scrollbar-track { background: transparent; }
+		.meals::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 4px; }
+		.meals::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.15); }
+
+		/* Write note */
+		.note { grid-column: span 4; }
+		.note textarea { width:100%; height:200px; max-height:200px; background:#0f172a; border:1px solid rgba(255,255,255,.2); color:#fff; border-radius:8px; padding:12px; overflow-y:auto; resize:none; }
+		.note .note-actions { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+		.note .save-status { color:var(--muted); font-size:12px; min-height:16px; }
+		.note .btn.save { background: linear-gradient(90deg, var(--primary-1), var(--primary-2)); border-color: transparent; box-shadow: 0 0 12px var(--glow); }
+
+		/* Dice */
+		.dice { grid-column: span 4; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+		.dice .pip { width:100px; height:100px; margin:16px 0; border-radius:8px; background-size:contain; background-position:center; background-repeat:no-repeat; }
+
+		/* Challenge */
+		.challenge { grid-column: span 4; height: 320px; overflow: auto; display: flex; flex-direction: column; }
+		.challenge .title { flex-shrink: 0; }
+		.challenge table { width:100%; border-collapse: collapse; }
+		.challenge th, .challenge td { padding:10px; border-bottom: 1px solid rgba(255,255,255,.08); }
+		
+		/* Custom scrollbar for challenge */
+		.challenge::-webkit-scrollbar { width: 8px; }
+		.challenge::-webkit-scrollbar-track { background: transparent; }
+		.challenge::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 4px; }
+		.challenge::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.15); }
+
+		/* Responsive */
+		@media (max-width: 900px) {
+			.grid { grid-template-columns: repeat(6, 1fr); }
+			.profile { grid-column: span 6; }
+			.chip1, .chip2, .chip3, .chip4 { grid-column: span 3; }
+			.music-player, .quick, .stat { grid-column: span 6; }
+			.work, .meals, .challenge { grid-column: span 6; }
+			.advice, .note, .dice { grid-column: span 6; }
+		}
+	</style>
+</head>
+<body>
+	<header class="header">
+		<div class="welcome" id="welcomeMessage">WELCOME BACK,<br>MUHAMMAD NAUFAL N.S.</div>
+		<div class="header-actions">
+			<nav class="nav">
+			<a href="dashboard.html">HOME</a>
+			<a href="stats.html">STATS</a>
+			<a href="hydration.html">HYDRATION</a>
+			<a href="sleep.html">SLEEP</a>
+			<a href="steps.html">STEPS</a>
+			<a href="meals.html">MEALS</a>
+			<a href="work.html">WORK</a>
+			<a href="still_on_working.html">ANALYTIC</a>
+			<a href="tips.html">TIPS</a>
+			<a href="notes.html">NOTES</a>
+			</nav>
+			<button id="headerLogoutBtn" class="header-logout">Log out</button>
+		</div>
+	</header>
+
+	<main class="grid">
+		<!-- Profile card -->
+		<section class="card profile">
+			<div class="container">
+				<div class="avatar-section">
+					<div class="avatar placeholder" id="profileAvatar">👤</div>
+					<button class="upload-btn" id="uploadBtn" title="Change profile picture">📷</button>
+					<input type="file" id="avatarInput" accept="image/*" style="display: none;">
+				</div>
+				<div class="info">
+					<div class="name" id="profileName">LOADING...</div>
+					<div class="email" id="profileEmail">@user.email</div>
+					<div class="stats">
+						<div class="stat-item">
+							<span class="stat-label">LEVEL:</span>
+							<span class="stat-value" id="profileLevel">1</span>
+						</div>
+						<div class="stat-item">
+							<span class="stat-label">XP:</span>
+							<span class="stat-value" id="profileXP">0</span>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="progress-section">
+				<div class="progress-label">LEVEL PROGRESS</div>
+				<div class="progress"><span></span></div>
+			</div>
+		</section>
+
+		<!-- Music Player -->
+		<section class="card music-player">
+			<div class="album-cover">
+				<img id="playerAlbumCover" src="assets/images/artic_monkey.jpg" alt="Album Cover">
+			</div>
+			<div class="player-info">
+				<div class="track-name" id="playerTrackName">ARTIC MONKEY</div>
+				<div class="track-artist" id="playerTrackArtist">ARTIC MONKEY PLAYLIST</div>
+				<div class="progress-container">
+					<div class="progress-bar">
+						<span class="progress-fill" id="playerProgressFill"></span>
+					</div>
+				</div>
+				<div class="controls">
+					<button id="playerPrevBtn">⏮</button>
+					<button id="playerPlayBtn">▶</button>
+					<button id="playerNextBtn">⏭</button>
+				</div>
+			</div>
+			<audio id="playerAudio"></audio>
+		</section>
+
+		<!-- Gradient chips row -->
+		<section class="chip chip1" onclick="window.location.href='work.html'" style="cursor:pointer;">
+			<div class="inner">
+				<img class="chip-icon" src="assets/images/workout.png" alt="workout icon" />
+				<div>
+					<div class="chip-title">WORKOUT TRACK</div>
+					<div class="chip-sub">Do workout to increase your stats</div>
+				</div>
+			</div>
+		</section>
+		<section class="chip chip2" onclick="window.location.href='sleep.html'" style="cursor:pointer;">
+			<div class="inner">
+				<img class="chip-icon" src="assets/images/sleeptrack.png" alt="sleep icon" />
+				<div>
+					<div class="chip-title">SLEEP TRACK</div>
+					<div class="chip-sub">Sleep enough for better muscle</div>
+				</div>
+			</div>
+		</section>
+		<section class="chip chip3" onclick="window.location.href='hydration.html'" style="cursor:pointer;">
+			<div class="inner">
+				<img class="chip-icon" src="assets/images/hydrations.png" alt="hydration icon" />
+				<div>
+					<div class="chip-title">HYDRATION</div>
+					<div class="chip-sub">Make sure you drink enough water</div>
+				</div>
+			</div>
+		</section>
+		<section class="chip chip4" onclick="window.location.href='steps.html'" style="cursor:pointer;">
+			<div class="inner">
+				<img class="chip-icon" src="assets/images/stepss.png" alt="steps icon" />
+				<div>
+					<div class="chip-title">STEPS</div>
+					<div class="chip-sub">Walk at least 10k for your cardio</div>
+				</div>
+			</div>
+			<div class="count" id="stepsChipCount">0</div>
+		</section>
+
+		<!-- Stat blocks -->
+		<section class="card stat">
+			<div>
+				<div class="title">Total XP</div>
+				<div class="value" id="totalXpValue">0</div>
+				<div class="description">Finish your tasks to level up</div>
+			</div>
+			<div class="icon">⭐</div>
+		</section>
+		<section class="card stat">
+			<div>
+				<div class="title">Rank</div>
+				<div class="value" id="totalRankValue">F</div>
+				<div class="description">Keep climbing to reach your rank</div>
+			</div>
+			<div class="icon">🏆</div>
+		</section>
+		<section class="card stat">
+			<div>
+				<div class="title">Login streak</div>
+				<div class="value" id="loginStreakValue">0</div>
+				<div class="description">Show up daily to keep the streak</div>
+			</div>
+			<div class="icon">🔥</div>
+		</section>
+		<section class="card stat">
+			<div>
+				<div class="title">Total power</div>
+				<div class="value" id="totalPowerValue">0</div>
+				<div class="description">Train to raise your score</div>
+			</div>
+			<div class="icon">⚡</div>
+		</section>
+
+		<!-- Quick stats -->
+		<section class="card pad quick">
+			<div class="qcell"><div class="qlabel">BENCH PRESS</div><div class="qvalue" id="quickBench">0</div></div>
+			<div class="qcell"><div class="qlabel">DEADLIFT</div><div class="qvalue" id="quickDeadlift">0</div></div>
+			<div class="qcell" id="bodyWeightCell" onclick="window.location.href='weight.html'" style="cursor:pointer;"><div class="qlabel">BODY WEIGHT</div><div class="qvalue" id="bodyWeightValue">60 KG</div></div>
+			<div class="qcell" id="targetCell" onclick="window.location.href='weight.html'" style="cursor:pointer;"><div class="qlabel">TARGET</div><div class="qvalue" id="targetValue">67 KG</div></div>
+		</section>
+
+		<!-- Today work -->
+		<section class="card pad work">
+			<div class="title">Today's work</div>
+			<table>
+				<tbody id="todaysWorkBody">
+					<tr><td colspan="4" style="text-align:center; color:var(--muted);">Loading...</td></tr>
+				</tbody>
+			</table>
+		</section>
+
+		<!-- Advice -->
+		<section class="card advice">
+			<a href="tips.html" class="inner" style="color:inherit;text-decoration:none;display:block;">
+				<div class="title">Advice for you</div>
+				<p>Training solo can feel confusing. Here you’ll find channels to follow, nutrition basics, bulking/cutting pointers, and bodyweight tips—so you can train smarter even without a coach.</p>
+			</a>
+		</section>
+
+		<!-- Meals -->
+		<section class="card pad meals">
+			<div class="title">Today's meals</div>
+			<ul id="todaysMealsBody">
+				<li style="text-align:center; color:var(--muted);">Loading...</li>
+			</ul>
+		</section>
+
+		<!-- Write note -->
+		<section class="card pad note">
+			<div class="title">WRITE SOMETHING</div>
+			<div class="note-actions">
+				<button class="btn save" id="saveNoteBtn">Save to Notes</button>
+				<span class="save-status" id="saveStatus"></span>
+			</div>
+			<textarea id="noteText" name="noteText" placeholder="Your notes..." maxlength="1000"></textarea>
+			<div style="font-size:12px;color:var(--muted);margin-top:8px;text-align:right"><span id="charCount">0</span>/1000</div>
+		</section>
+
+		<!-- Dice -->
+		<section class="card pad dice">
+			<div class="title">DICE</div>
+			<img id="pip" class="pip" src="assets/images/dice1.png" alt="Dice">
+			<button class="btn" id="rollBtn">Roll</button>
+		</section>
+
+		<!-- Challenge -->
+		<section class="card pad challenge">
+			<div class="title">CHALLENGE</div>
+			<table>
+				<thead><tr><th>Exercise</th><th>Dice</th><th>Rep</th></tr></thead>
+				<tbody>
+					<tr><td>Push Up</td><td>DICE 1</td><td>12x</td></tr>
+					<tr><td>Pull Up</td><td>DICE 2</td><td>10x</td></tr>
+					<tr><td>Squat</td><td>DICE 3</td><td>20x</td></tr>
+					<tr><td>Sit Up</td><td>DICE 4</td><td>15x</td></tr>
+					<tr><td>Push Up</td><td>DICE 5</td><td>20x</td></tr>
+					<tr><td>Push Up</td><td>DICE 6</td><td>30x</td></tr>
+				</tbody>
+			</table>
+		</section>
+	</main>
+
+	<script>
+		// Stats helpers: rank thresholds and weighted power formulas
+		const RANK_PROGRESSION = {
+			'F': 0,
+			'E': 300,
+			'D': 800,
+			'C': 1800,
+			'B': 3600,
+			'A': 6000,
+			'S': 9000,
+			'S+': 13000,
+			'SS': 18000,
+			'SS+': 24000,
+			'SSS': 32000
+		};
+
+		function calculateRank(xp) {
+			const ranks = Object.entries(RANK_PROGRESSION).sort((a, b) => b[1] - a[1]);
+			for (const [rank, requiredXp] of ranks) {
+				if (xp >= requiredXp) return rank;
+			}
+			return 'F';
+		}
+
+		function calculateTotalPower(stats) {
+			const strength = stats.strength || 0;
+			const stamina = stats.stamina || 0;
+			const discipline = stats.discipline || 0;
+			const agility = stats.agility || 0;
+			const hp = stats.hp || 0;
+			const sp = stats.sp || 0;
+
+			const basePower = 
+				(strength * 10) +
+				(stamina * 8) +
+				(discipline * 6) +
+				(agility * 7) +
+				((hp / 1000) * 5) +
+				((sp / 1000) * 5);
+
+			return Math.floor(basePower);
+		}
+
+		const RANK_MULTIPLIER = {
+			'F': 1.0, 'E': 1.05, 'D': 1.1, 'C': 1.2, 'B': 1.35,
+			'A': 1.5, 'S': 1.7, 'S+': 1.8, 'SS': 1.9, 'SS+': 1.95, 'SSS': 2.0
+		};
+
+		function getTotalPowerWithRank(basePower, rank) {
+			const multiplier = RANK_MULTIPLIER[rank] || 1.0;
+			return Math.floor(basePower * multiplier);
+		}
+
+		// Music player controls and playlist switching
+		const playerAudio = document.getElementById('playerAudio');
+		const playerAlbumCover = document.getElementById('playerAlbumCover');
+		const playerTrackName = document.getElementById('playerTrackName');
+		const playerTrackArtist = document.getElementById('playerTrackArtist');
+		const playerProgressFill = document.getElementById('playerProgressFill');
+		const playerPlayBtn = document.getElementById('playerPlayBtn');
+		const playerPrevBtn = document.getElementById('playerPrevBtn');
+		const playerNextBtn = document.getElementById('playerNextBtn');
+
+		const playlists = ['artic_monkey', 'rex_orange', 'looksmax_playlist'];
+		let currentPlaylistIndex = 0;
+
+		function loadPlaylist(index) {
+			const playlist = playlists[index];
+			playerAudio.src = `assets/music/${playlist}.mp3`;
+			playerAlbumCover.src = `assets/images/${playlist}.jpg`;
+			const displayName = playlist.replace(/_/g, ' ').toUpperCase();
+			playerTrackName.textContent = displayName;
+			playerTrackArtist.textContent = displayName + ' PLAYLIST';
+		}
+
+		loadPlaylist(currentPlaylistIndex);
+
+		playerPlayBtn.addEventListener('click', () => {
+			if (playerAudio.paused) {
+				playerAudio.play().catch(() => {});
+			} else {
+				playerAudio.pause();
+			}
+		});
+
+		playerPrevBtn.addEventListener('click', () => {
+			currentPlaylistIndex = (currentPlaylistIndex - 1 + playlists.length) % playlists.length;
+			loadPlaylist(currentPlaylistIndex);
+			playerAudio.play().catch(() => {});
+		});
+
+		playerNextBtn.addEventListener('click', () => {
+			currentPlaylistIndex = (currentPlaylistIndex + 1) % playlists.length;
+			loadPlaylist(currentPlaylistIndex);
+			playerAudio.play().catch(() => {});
+		});
+
+		playerAudio.addEventListener('timeupdate', () => {
+			const percent = (playerAudio.currentTime / playerAudio.duration) * 100 || 0;
+			playerProgressFill.style.width = percent + '%';
+		});
+
+		// Load Today's Work from API
+		const API_URL = 'http://localhost:3000/api';
+		const USER_ID = 1; // Default user ID
+		function getDateKeyLocal(date) {
+			const year = date.getFullYear();
+			const month = String(date.getMonth() + 1).padStart(2, '0');
+			const day = String(date.getDate()).padStart(2, '0');
+			return `${year}-${month}-${day}`;
+		}
+		
+		async function loadTodaysWork() {
+			const tbody = document.getElementById('todaysWorkBody');
+			try {
+				const todayKey = getDateKeyLocal(new Date());
+				const response = await fetch(`${API_URL}/workout-logs/date/${todayKey}?user_id=${USER_ID}`);
+				if (!response.ok) throw new Error('Failed to load workout');
+				
+				const data = await response.json();
+				const exercises = data.exercises || [];
+				
+				if (exercises.length === 0) {
+					tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--muted);">No workouts for today. Add some in the Work page!</td></tr>';
+					return;
+				}
+				
+				tbody.innerHTML = exercises.map(ex => `
+					<tr>
+						<td>${ex.exercise_name}</td>
+						<td><div class="toggle ${ex.is_done ? 'active' : ''}" data-toggle><span></span></div></td>
+						<td>${ex.reps_completed || '—'} reps</td>
+						<td>${ex.sets_completed || 0} SETS</td>
+					</tr>
+				`).join('');
+				
+				// Re-attach toggle listeners
+				document.querySelectorAll('[data-toggle]').forEach(t => {
+					t.addEventListener('click', () => t.classList.toggle('active'));
+				});
+			} catch (error) {
+				console.error('Error loading today\'s work:', error);
+				tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--muted);">Could not load workouts. Make sure the server is running.</td></tr>';
+			}
+		}
+		
+		// Load meals from localStorage
+		function loadTodaysMeals() {
+			const mealsList = document.getElementById('todaysMealsBody');
+			const todayKey = getDateKeyLocal(new Date());
+			
+			fetch(`${API_URL}/meals/date/${todayKey}?user_id=${USER_ID}`)
+				.then(response => {
+					if (!response.ok) throw new Error('Failed to load meals');
+					return response.json();
+				})
+				.then(data => {
+					const meals = data.meals || [];
+					
+					if (!meals.length) {
+						mealsList.innerHTML = '<li style="text-align:center; color:var(--muted);">No meals for today. Add some in the Meals page!</li>';
+						return;
+					}
+					
+					mealsList.innerHTML = meals.map(meal => {
+						const time = new Date(meal.created_at || `${meal.date}T00:00:00`);
+						const timeStr = isNaN(time.getTime())
+							? '—'
+							: time.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+						return `<li>${meal.name} <span style="opacity:0.6;font-size:12px;float:right;">${timeStr}</span></li>`;
+					}).join('');
+				})
+				.catch(error => {
+					console.error('Error loading meals:', error);
+					mealsList.innerHTML = '<li style="text-align:center; color:var(--muted);">Could not load meals. Make sure the server is running.</li>';
+				});
+		}
+		
+		// Load workouts and meals on page load
+		updateLoginStreak();
+		loadTodaysWork();
+		loadTodaysMeals();
+		loadTodaysSteps();
+		loadWeightData();
+		
+		// Load today's steps from localStorage
+		function loadTodaysSteps() {
+			const stepsCountElement = document.getElementById('stepsChipCount');
+			try {
+				const stepsData = JSON.parse(localStorage.getItem('steps_by_date') || '{}');
+				const todayKey = getDateKeyLocal(new Date());
+				const todaySteps = stepsData[todayKey] || 0;
+				stepsCountElement.textContent = todaySteps.toLocaleString();
+			} catch (error) {
+				console.error('Error loading steps:', error);
+				stepsCountElement.textContent = '0';
+			}
+		}
+		
+		// Load weight data from weight page
+		function loadWeightData() {
+			try {
+				const currentWeight = localStorage.getItem('weight_current') || '0';
+				const targetWeight = localStorage.getItem('weight_target') || '0';
+				document.getElementById('bodyWeightValue').textContent = parseFloat(currentWeight) + ' KG';
+				document.getElementById('targetValue').textContent = parseFloat(targetWeight) + ' KG';
+			} catch (error) {
+				console.error('Error loading weight data:', error);
+			}
+		}
+
+		// Login streak: increment once per new day when page loads
+		function updateLoginStreak() {
+			try {
+				const todayKey = getDateKeyLocal(new Date());
+				const lastLogin = localStorage.getItem('login_last_date');
+				let streak = parseInt(localStorage.getItem('login_streak') || '0', 10);
+				if (lastLogin !== todayKey) {
+					streak += 1;
+					localStorage.setItem('login_last_date', todayKey);
+					localStorage.setItem('login_streak', String(streak));
+				}
+				document.getElementById('loginStreakValue').textContent = streak.toLocaleString();
+			} catch (error) {
+				console.error('Error updating login streak:', error);
+				document.getElementById('loginStreakValue').textContent = '0';
+			}
+		}
+		
+		// Reload meals, work, steps, and weight when window regains focus
+		window.addEventListener('focus', () => {
+			loadTodaysMeals();
+			loadTodaysWork();
+			loadTodaysSteps();
+			loadWeightData();
+			updateLoginStreak();
+			updateStats();
+		});
+		
+		// No longer needed - removed storage event listener since we're using API now
+
+		// Toggles
+		document.querySelectorAll('[data-toggle]').forEach(t => {
+			t.addEventListener('click', () => t.classList.toggle('active'));
+		});
+
+		// Dice
+		const pip = document.getElementById('pip');
+		document.getElementById('rollBtn').addEventListener('click', () => {
+			const v = Math.floor(Math.random() * 6) + 1;
+			pip.src = `assets/images/dice${v}.png`;
+			pip.alt = `Dice ${v}`;
+		});
+
+		// Notes persistence (append to list + keep draft)
+		const noteArea = document.querySelector('.note textarea');
+		const saveBtn = document.getElementById('saveNoteBtn');
+		const saveStatus = document.getElementById('saveStatus');
+		const NOTE_LIST_KEY = 'dashboard_notes';
+		const NOTE_DRAFT_KEY = 'dashboard_note_draft';
+		let statusTimer;
+
+		// Load draft text if present so you can continue typing later
+		noteArea.value = localStorage.getItem(NOTE_DRAFT_KEY) || '';
+
+		const showStatus = (message) => {
+			saveStatus.textContent = message;
+			saveStatus.style.opacity = '1';
+			clearTimeout(statusTimer);
+			statusTimer = setTimeout(() => { saveStatus.style.opacity = '0.6'; }, 1800);
+		};
+
+		const saveNote = () => {
+			const content = noteArea.value.trim();
+			if (!content) {
+				showStatus('Nothing to save');
+				return;
+			}
+			const list = JSON.parse(localStorage.getItem(NOTE_LIST_KEY) || '[]');
+			list.push({ text: content, ts: Date.now() });
+			localStorage.setItem(NOTE_LIST_KEY, JSON.stringify(list));
+			localStorage.removeItem(NOTE_DRAFT_KEY);
+			noteArea.value = '';
+			noteArea.focus();
+			showStatus('Saved to Notes page');
+		};
+
+		saveBtn.addEventListener('click', saveNote);
+		noteArea.addEventListener('input', () => {
+			localStorage.setItem(NOTE_DRAFT_KEY, noteArea.value);
+			document.getElementById('charCount').textContent = noteArea.value.length;
+			showStatus('Draft saved');
+		});
+		// Set initial char count
+		document.getElementById('charCount').textContent = noteArea.value.length;
+
+		// Profile management: local fallback profile + avatar upload preview
+		const welcomeMessage = document.getElementById('welcomeMessage');
+		const profileAvatar = document.getElementById('profileAvatar');
+		const profileName = document.getElementById('profileName');
+		const profileLevel = document.getElementById('profileLevel');
+		const profileXP = document.getElementById('profileXP');
+		const profileEmail = document.getElementById('profileEmail');
+		const uploadBtn = document.getElementById('uploadBtn');
+		const avatarInput = document.getElementById('avatarInput');
+		const headerLogoutBtn = document.getElementById('headerLogoutBtn');
+
+		function setWelcomeName(name) {
+			const displayName = (name || 'MUHAMMAD NAUFAL N.S.').toUpperCase();
+			if (welcomeMessage) {
+				welcomeMessage.textContent = `WELCOME BACK, ${displayName}`;
+			}
+		}
+
+		function loadProfile() {
+			const DEFAULT_NAME = 'MUHAMMAD NAUFAL N.S.';
+			const DEFAULT_USERNAME = 'naufalns';
+			const profile = JSON.parse(localStorage.getItem('userProfile') || '{"name": "MUHAMMAD NAUFAL N.S.", "email": "", "level": 1, "xp": 0, "avatar": null}');
+
+			let needsSave = false;
+			if (!profile.name || profile.name.toUpperCase() === 'USER') {
+				profile.name = DEFAULT_NAME;
+				needsSave = true;
+			}
+			if (!profile.email) {
+				profile.email = DEFAULT_USERNAME;
+				needsSave = true;
+			}
+			if (needsSave) {
+				localStorage.setItem('userProfile', JSON.stringify(profile));
+			}
+
+			profileName.textContent = (profile.name || DEFAULT_NAME).toUpperCase();
+			profileEmail.textContent = '@' + (profile.email || DEFAULT_USERNAME).split('@')[0];
+			profileLevel.textContent = profile.level || 1;
+			profileXP.textContent = (profile.xp || 0).toLocaleString();
+
+			if (profile.avatar) {
+				profileAvatar.textContent = '';
+				profileAvatar.style.backgroundImage = `url('${profile.avatar}')`;
+				profileAvatar.style.backgroundColor = '#fff';
+			} else {
+				profileAvatar.textContent = '👤';
+				profileAvatar.style.backgroundImage = 'none';
+				profileAvatar.style.backgroundColor = '#fff';
+			}
+
+			setWelcomeName(profile.name);
+		}
+
+		function saveProfile(profile) {
+			localStorage.setItem('userProfile', JSON.stringify(profile));
+			loadProfile();
+		}
+
+		function clearSession() {
+			localStorage.removeItem('userProfile');
+			localStorage.removeItem('userEmail');
+			localStorage.removeItem('profileComputed');
+		}
+
+		if (uploadBtn) {
+			uploadBtn.addEventListener('click', () => avatarInput.click());
+		}
+
+		if (avatarInput) {
+			avatarInput.addEventListener('change', (e) => {
+				const file = e.target.files[0];
+				if (!file) return;
+
+				const reader = new FileReader();
+				reader.onload = (event) => {
+					const profile = JSON.parse(localStorage.getItem('userProfile') || '{}');
+					profile.avatar = event.target.result;
+					saveProfile(profile);
+				};
+				reader.readAsDataURL(file);
+			});
+		}
+
+		if (headerLogoutBtn) {
+			headerLogoutBtn.addEventListener('click', () => {
+				clearSession();
+				window.location.href = 'login.html';
+			});
+		}
+
+		// Load profile on page load
+		loadProfile();
+
+		// Update stats (XP, Rank, Power)
+		function updateStats() {
+			const profile = JSON.parse(localStorage.getItem('userProfile') || '{"xp": 0}');
+			const computed = JSON.parse(localStorage.getItem('profileComputed') || '{}');
+			const xp = profile.xp ?? computed.xp ?? 0;
+			const rank = computed.rank || calculateRank(xp);
+			const stats = computed.stats || {};
+			const quickBench = stats.maxBP ?? (computed.maxBP ?? null);
+			const quickDeadlift = stats.maxDL ?? (computed.maxDL ?? null);
+			
+			// If stats page already computed power, reuse it for consistency
+			if (computed.totalPower) {
+				document.getElementById('totalXpValue').textContent = xp.toLocaleString();
+				document.getElementById('totalRankValue').textContent = rank;
+				document.getElementById('totalPowerValue').textContent = computed.totalPower.toLocaleString();
+				if (quickBench != null && document.getElementById('quickBench')) document.getElementById('quickBench').textContent = quickBench.toLocaleString();
+				if (quickDeadlift != null && document.getElementById('quickDeadlift')) document.getElementById('quickDeadlift').textContent = quickDeadlift.toLocaleString();
+				return;
+			}
+
+			// Fallback: compute locally when stats snapshot not present
+			let level = 1;
+			let totalXpRequired = 0;
+			while (true) {
+				const xpForNextLevel = 50 + (level * 10);
+				if (totalXpRequired + xpForNextLevel > xp) break;
+				totalXpRequired += xpForNextLevel;
+				level++;
+			}
+			
+			const baseStrength = Math.max(1, Math.floor(level * 5 + (xp / 200)));
+			const strength = Math.min(999, baseStrength);
+			const stamina = Math.min(999, Math.max(1, Math.floor(baseStrength * 0.90)));
+			const discipline = Math.min(999, Math.max(1, Math.floor(baseStrength * 0.85)));
+			const agility = Math.min(999, Math.max(1, Math.floor(baseStrength * 0.82)));
+			const baseHP = Math.max(500, Math.floor(level * 1000 + (xp / 50)));
+			const hp = baseHP;
+			const sp = baseHP;
+			const basePower = calculateTotalPower({ strength, stamina, discipline, agility, hp, sp });
+			const displayPower = getTotalPowerWithRank(basePower, rank);
+
+			document.getElementById('totalXpValue').textContent = xp.toLocaleString();
+			document.getElementById('totalRankValue').textContent = rank;
+			document.getElementById('totalPowerValue').textContent = displayPower.toLocaleString();
+		}
+
+		// Update stats on page load
+		updateStats();
+	</script>
+</body>
+</html>

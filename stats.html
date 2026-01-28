@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Stats - Fitness Tracker</title>
+	<style>
+		:root {
+			--bg: #0c111b;
+			--bg-2: #0a0f18;
+			--panel: #101827;
+			--text: #e5f0ff;
+			--muted: #9db2cc;
+			--primary-1: #2d6cf6;
+			--primary-2: #13b0ff;
+			--green: #2ee1a9;
+			--danger: #ff5a7a;
+			--glow: rgba(19, 176, 255, 0.35);
+			--blue-border: #0066ff;
+		}
+
+		* { box-sizing: border-box; }
+		body { 
+			margin: 0; 
+			background: radial-gradient(1000px 600px at 20% 10%, #141a2e 0%, #0e1426 45%, #0a0f18 100%); 
+			color: var(--text); 
+			font-family: "Courier New", monospace; 
+			display: flex;
+			flex-direction: column;
+			min-height: 100vh;
+		}
+
+		/* Header */
+		.header { 
+			max-width: 100%; 
+			margin: 20px auto 40px; 
+			padding: 0 40px; 
+			display: flex; 
+			align-items: center; 
+			justify-content: space-between; 
+			width: 100%;
+		}
+		.welcome { 
+			font-weight: 800; 
+			letter-spacing: 1px; 
+			font-size: 18px;
+		}
+		.nav { 
+			display: flex; 
+			gap: 24px; 
+		}
+		.nav a { 
+			color: var(--muted); 
+			text-decoration: none; 
+			font-weight: 700; 
+			letter-spacing: 0.5px;
+			font-size: 14px;
+		}
+		.nav a:hover { 
+			color: var(--text); 
+		}
+
+		/* Main content */
+		.container {
+			flex: 1;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 40px 20px;
+		}
+
+		/* Status box */
+		.status-box {
+			border: 3px solid var(--blue-border);
+			padding: 50px 60px;
+			max-width: 700px;
+			width: 100%;
+			background: rgba(12, 17, 27, 0.8);
+			box-shadow: 0 0 30px var(--glow), inset 0 0 20px rgba(0, 102, 255, 0.1);
+		}
+
+		.status-title {
+			text-align: left;
+			font-size: 32px;
+			font-weight: 900;
+			letter-spacing: 3px;
+			color: var(--blue-border);
+			margin-bottom: 40px;
+			text-transform: uppercase;
+		}
+
+		.stat-row {
+			display: flex;
+			justify-content: space-between;
+			margin-bottom: 18px;
+			font-size: 20px;
+			letter-spacing: 1.5px;
+			font-weight: 900;
+		}
+
+		.stat-row-single {
+			display: flex;
+			margin-bottom: 18px;
+			font-size: 20px;
+			letter-spacing: 1.5px;
+			font-weight: 900;
+		}
+
+		.stat-row-single span {
+			color: var(--blue-border);
+		}
+
+		.stat-label {
+			color: var(--blue-border);
+			font-weight: 900;
+			margin-right: 0px;
+		}
+
+		.stat-value {
+			color: var(--text);
+			font-weight: 900;
+			cursor: pointer;
+			transition: all 0.2s ease;
+			display: inline;
+		}
+
+		.stat-value:hover {
+			color: var(--green);
+			text-shadow: 0 0 10px rgba(46, 225, 169, 0.5);
+		}
+
+		.stat-input {
+			background: rgba(13, 102, 255, 0.15);
+			border: 2px solid var(--blue-border);
+			color: var(--text);
+			padding: 6px 12px;
+			font-family: "Courier New", monospace;
+			font-size: 20px;
+			font-weight: 900;
+			border-radius: 4px;
+			width: 130px;
+			text-align: center;
+			letter-spacing: 1px;
+		}
+
+		.stat-input:focus {
+			outline: none;
+			box-shadow: 0 0 12px var(--glow);
+			background: rgba(13, 102, 255, 0.25);
+		}
+
+		.divider {
+			border-top: 2px solid var(--blue-border);
+			margin: 24px 0;
+			opacity: 0.7;
+		}
+
+		.stat-duo {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 100px;
+			margin-bottom: 18px;
+		}
+
+		.stat-duo-item {
+			display: flex;
+			gap: 0;
+			font-size: 20px;
+			letter-spacing: 1.5px;
+			font-weight: 900;
+		}
+
+		.stat-duo-item .label {
+			color: var(--blue-border);
+			font-weight: 900;
+			margin-right: 0px;
+		}
+
+		.stat-duo-item .value {
+			color: var(--text);
+			font-weight: 900;
+			cursor: pointer;
+			transition: all 0.2s ease;
+		}
+
+		.stat-duo-item .value:hover {
+			color: var(--green);
+			text-shadow: 0 0 10px rgba(46, 225, 169, 0.5);
+		}
+
+		/* Responsive */
+		@media (max-width: 600px) {
+			.header {
+				padding: 0 20px;
+			}
+			.welcome {
+				font-size: 14px;
+			}
+			.nav {
+				gap: 12px;
+				font-size: 12px;
+			}
+			.status-box {
+				padding: 30px 20px;
+			}
+			.status-title {
+				font-size: 24px;
+			}
+			.stat-row, .stat-row-single {
+				font-size: 14px;
+			}
+			.stat-duo {
+				grid-template-columns: 1fr;
+				gap: 0;
+			}
+		}
+	</style>
+</head>
+<body>
+	<header class="header">
+		<div class="welcome">WELCOME BACK,<br>MUHAMMAD NAUFAL N.S.</div>
+		<nav class="nav">
+			<a href="dashboard.html">HOME</a>
+			<a href="stats.html">STATS</a>
+			<a href="hydration.html">HYDRATION</a>
+			<a href="sleep.html">SLEEP</a>
+			<a href="steps.html">STEPS</a>
+			<a href="meals.html">MEALS</a>
+			<a href="work.html">WORK</a>
+			<a href="tips.html">TIPS</a>
+			<a href="notes.html">NOTES</a>
+		</nav>
+	</header>
+
+	<main class="container">
+		<div class="status-box">
+			<div class="status-title">STATUS</div>
+
+			<!-- Name and Level -->
+			<div class="stat-row">
+				<div><span class="stat-label">NAME :</span> <span class="stat-value" id="statusName">MUHAMMAD NAUFAL N.S.</span></div>
+				<div style="text-align: right;"><span class="stat-label">LV.</span><span class="stat-value" id="statusLevel">999</span></div>
+			</div>
+
+			<!-- Rank -->
+			<div class="stat-row-single">
+				<span class="stat-label">RANK :</span> <span class="stat-value" id="statusRank">555</span>
+			</div>
+
+			<!-- XP -->
+			<div class="stat-row-single">
+				<span class="stat-label">XP :</span> <span class="stat-value" id="statusXP">939408272321</span>
+			</div>
+
+			<div class="divider"></div>
+
+			<!-- HP and SP -->
+			<div class="stat-duo">
+				<div class="stat-duo-item">
+					<span class="label">HP :</span><span class="value" id="statusHP">939739435</span>
+				</div>
+				<div class="stat-duo-item">
+					<span class="label">SP :</span><span class="value" id="statusSP">939739435</span>
+				</div>
+			</div>
+
+			<!-- Fatigue -->
+			<div class="stat-row-single">
+				<span class="stat-label">FATIGUE :</span> <span class="stat-value" id="statusFatigue">555</span>
+			</div>
+
+			<div class="divider"></div>
+
+			<!-- Strength and Stamina -->
+			<div class="stat-duo">
+				<div class="stat-duo-item">
+					<span class="label">STRENGTH :</span> <span class="value" id="statusStrength">999</span>
+				</div>
+				<div class="stat-duo-item">
+					<span class="label">STAMINA :</span> <span class="value" id="statusStamina">999</span>
+				</div>
+			</div>
+
+			<!-- Discipline and Agility -->
+			<div class="stat-duo">
+				<div class="stat-duo-item">
+					<span class="label">DISCIPLINE :</span> <span class="value" id="statusDiscipline">999</span>
+				</div>
+				<div class="stat-duo-item">
+					<span class="label">AGILITY :</span> <span class="value" id="statusAgility">999</span>
+				</div>
+			</div>
+
+			<div class="divider"></div>
+
+			<!-- Max BP and Push-Up -->
+			<div class="stat-duo">
+				<div class="stat-duo-item">
+					<span class="label">MAX BP :</span> <span class="value" id="statusMaxBP" onclick="editStat('maxBP', this)">999</span>
+				</div>
+				<div class="stat-duo-item">
+					<span class="label">PUSH-UP :</span> <span class="value" id="statusPushUp" onclick="editStat('pushUp', this)">999</span>
+				</div>
+			</div>
+
+			<!-- Max SQ and Pull-Up -->
+			<div class="stat-duo">
+				<div class="stat-duo-item">
+					<span class="label">MAX SQ :</span> <span class="value" id="statusMaxSQ" onclick="editStat('maxSQ', this)">999</span>
+				</div>
+				<div class="stat-duo-item">
+					<span class="label">PULL-UP :</span> <span class="value" id="statusPullUp" onclick="editStat('pullUp', this)">999</span>
+				</div>
+			</div>
+
+			<!-- Max DL and Sprint -->
+			<div class="stat-duo">
+				<div class="stat-duo-item">
+					<span class="label">MAX DL :</span> <span class="value" id="statusMaxDL" onclick="editStat('maxDL', this)">999</span>
+				</div>
+				<div class="stat-duo-item">
+					<span class="label">SPRINT(400M):</span> <span class="value" id="statusSprint" onclick="editStat('sprint', this)">42.5</span>
+				</div>
+			</div>
+
+			<div class="divider"></div>
+
+			<!-- TOTAL POWER (Calculated) -->
+			<div class="stat-row-single" style="background: rgba(0, 102, 255, 0.1); padding: 12px; border-radius: 6px; border: 2px solid #0066ff;">
+				<span class="stat-label" style="color: #00ff00;">⚡ TOTAL POWER :</span> 
+				<span class="stat-value" id="statusTotalPower" style="color: #13b0ff; font-size: 28px;">0</span>
+				<span id="powerTierLabel" style="margin-left: 20px; font-size: 16px; font-weight: 900; color: #9db2cc;">[TIER]</span>
+			</div>
+		</div>
+	</main>
+
+	<script>
+		(function setWelcome() {
+			const el = document.querySelector('.welcome');
+			if (!el) return;
+			const profile = JSON.parse(localStorage.getItem('userProfile') || '{}');
+			const name = (profile.name || 'MUHAMMAD NAUFAL N.S.').toUpperCase();
+			el.innerHTML = `WELCOME BACK,<br>${name}`;
+		})();
+
+		// Rank progression table
+		const RANK_PROGRESSION = [
+			{ rank: 'F', points: 0 },
+			{ rank: 'E', points: 300 },
+			{ rank: 'D', points: 800 },
+			{ rank: 'C', points: 1800 },
+			{ rank: 'B', points: 3600 },
+			{ rank: 'A', points: 6000 },
+			{ rank: 'S', points: 9000 },
+			{ rank: 'S+', points: 13000 },
+			{ rank: 'SS', points: 18000 },
+			{ rank: 'SS+', points: 24000 },
+			{ rank: 'SSS', points: 32000 }
+		];
+
+		// Calculate rank from points
+		function calculateRank(points) {
+			for (let i = RANK_PROGRESSION.length - 1; i >= 0; i--) {
+				if (points >= RANK_PROGRESSION[i].points) {
+					return RANK_PROGRESSION[i].rank;
+				}
+			}
+			return 'F';
+		}
+
+		// Calculate level from XP: each level n→n+1 requires 50 + (n × 10) XP
+		// Total XP for level n = sum of all previous level costs
+		function calculateLevelFromXP(xp) {
+			let level = 1;
+			let totalXpRequired = 0;
+			
+			while (true) {
+				const xpForNextLevel = 50 + (level * 10);
+				if (totalXpRequired + xpForNextLevel > xp) {
+					break;
+				}
+				totalXpRequired += xpForNextLevel;
+				level++;
+			}
+			
+			return {
+				level: level,
+				totalXpRequired: totalXpRequired,
+				xpForCurrentLevel: xp - totalXpRequired,
+				xpNeededForNextLevel: 50 + (level * 10)
+			};
+		}
+
+		// Get next rank info
+		function getNextRankInfo(currentXp) {
+			const currentRank = calculateRank(currentXp);
+			for (let i = RANK_PROGRESSION.length - 1; i >= 0; i--) {
+				if (RANK_PROGRESSION[i].rank === currentRank) {
+					if (i < RANK_PROGRESSION.length - 1) {
+						const nextRank = RANK_PROGRESSION[i + 1];
+						return {
+							current: RANK_PROGRESSION[i].points,
+							next: nextRank.points,
+							progress: currentXp - RANK_PROGRESSION[i].points,
+							required: nextRank.points - RANK_PROGRESSION[i].points
+						};
+					}
+					break;
+				}
+			}
+			return { current: currentXp, next: currentXp, progress: 0, required: 1 };
+		}
+
+		// Rank Multiplier for Total Power (Hidden bonus)
+		const RANK_MULTIPLIER = {
+			'F': 1.0,
+			'E': 1.05,
+			'D': 1.1,
+			'C': 1.2,
+			'B': 1.35,
+			'A': 1.5,
+			'S': 1.7,
+			'S+': 1.8,
+			'SS': 1.9,
+			'SS+': 1.95,
+			'SSS': 2.0
+		};
+
+		// Calculate bonus stats from workout stats
+		function calculateBonusStats(workoutStats) {
+			let bonusStrength = 0;
+			let bonusAgility = 0;
+			let bonusStamina = 0;
+
+			// Push-up bonus: +10 push-ups = +0.2 Strength
+			if (workoutStats.pushUp) {
+				bonusStrength += (workoutStats.pushUp / 50) * 0.2;
+			}
+
+			// Pull-up bonus: +5 pull-ups = +0.3 Strength
+			if (workoutStats.pullUp) {
+				bonusStrength += (workoutStats.pullUp / 17) * 0.3;
+			}
+
+			// Sprint bonus: -1s in sprint = +0.3 Agility
+			// (baseline 60s, lower is better)
+			if (workoutStats.sprint && workoutStats.sprint < 60) {
+				bonusAgility += ((60 - workoutStats.sprint) / 1) * 0.3;
+			}
+
+			// Max BP bonus: +20 BP = +0.2 Strength
+			if (workoutStats.maxBP) {
+				bonusStrength += (workoutStats.maxBP / 100) * 0.2;
+			}
+
+			// Max SQ bonus: +50 SQ = +0.3 Stamina
+			if (workoutStats.maxSQ) {
+				bonusStamina += (workoutStats.maxSQ / 167) * 0.3;
+			}
+
+			return {
+				strength: Math.min(50, bonusStrength), // Cap bonus at 50
+				agility: Math.min(50, bonusAgility),
+				stamina: Math.min(50, bonusStamina)
+			};
+		}
+
+		// Calculate Total Power (Weighted Power Score)
+		function calculateTotalPower(stats) {
+			// Extract stats with defaults
+			const strength = stats.strength || 0;
+			const stamina = stats.stamina || 0;
+			const discipline = stats.discipline || 0;
+			const agility = stats.agility || 0;
+			const hp = stats.hp || 0;
+			const sp = stats.sp || 0;
+
+			// Formula: Weighted Power Score
+			// (Strength × 10) + (Stamina × 8) + (Discipline × 6) + (Agility × 7) + (HP / 1000 × 5) + (SP / 1000 × 5)
+			const basePower = 
+				(strength * 10) +
+				(stamina * 8) +
+				(discipline * 6) +
+				(agility * 7) +
+				((hp / 1000) * 5) +
+				((sp / 1000) * 5);
+
+			return Math.floor(basePower);
+		}
+
+		// Get Total Power with Rank Multiplier
+		function getTotalPowerWithRank(basePower, rank) {
+			const multiplier = RANK_MULTIPLIER[rank] || 1.0;
+			return Math.floor(basePower * multiplier);
+		}
+
+		// Get Power Tier Label
+		function getPowerTier(power) {
+			if (power < 500) return { label: 'LOW', color: '#ff5a5a' };
+			if (power < 1000) return { label: 'NORMAL', color: '#9db2cc' };
+			if (power < 2000) return { label: 'HIGH', color: '#2ee1a9' };
+			if (power < 3500) return { label: 'MONSTER', color: '#13b0ff' };
+			if (power < 5000) return { label: 'LEGENDARY', color: '#ffd700' };
+			return { label: 'GOD', color: '#ff00ff' };
+		}
+
+		// Load profile and calculate stats
+		function loadStats() {
+			const savedProfile = JSON.parse(localStorage.getItem('userProfile') || '{"name": "User", "level": 1, "xp": 0}');
+			const profile = { ...savedProfile };
+			const workoutStats = JSON.parse(localStorage.getItem('workoutStats') || '{}');
+		
+			// Update basic profile stats
+			document.getElementById('statusName').textContent = (profile.name || 'USER').toUpperCase();
+		
+			const storedXp = profile.xp || 0;
+			// Calculate Level from XP (not from profile.level anymore)
+			const levelInfo = calculateLevelFromXP(storedXp);
+			document.getElementById('statusLevel').textContent = levelInfo.level.toLocaleString();
+		
+			// Rank (based on XP/points using progression table)
+			const rank = calculateRank(storedXp);
+			document.getElementById('statusRank').textContent = rank;
+			
+			// Core stats (based on actual level) — start low, scale gently
+			const baseStrength = Math.max(1, Math.floor(levelInfo.level * 5 + (storedXp / 200)));
+			const strength = Math.min(999, baseStrength);
+			const stamina = Math.min(999, Math.max(1, Math.floor(baseStrength * 0.90)));
+			const discipline = Math.min(999, Math.max(1, Math.floor(baseStrength * 0.85)));
+			const agility = Math.min(999, Math.max(1, Math.floor(baseStrength * 0.82)));
+
+			// HP stays fixed at 1000; XP display reflects stored progression
+			const hp = 1000;
+			const sp = Math.max(500, Math.floor(levelInfo.level * 1000 + (storedXp / 50)));
+			document.getElementById('statusHP').textContent = hp.toLocaleString();
+			document.getElementById('statusSP').textContent = sp.toLocaleString();
+			document.getElementById('statusXP').textContent = storedXp.toLocaleString();
+			
+			// Fatigue (lower is better)
+			const fatigue = Math.max(1, 100 - levelInfo.level * 2);
+			document.getElementById('statusFatigue').textContent = fatigue.toLocaleString();
+			
+			document.getElementById('statusStrength').textContent = strength.toLocaleString();
+			document.getElementById('statusStamina').textContent = stamina.toLocaleString();
+			document.getElementById('statusDiscipline').textContent = discipline.toLocaleString();
+			document.getElementById('statusAgility').textContent = agility.toLocaleString();
+			
+			// Workout stats - load from localStorage or use defaults
+			const maxBPVal = workoutStats.maxBP || Math.min(999, Math.floor(levelInfo.level * 100 + 50));
+			const maxDLVal = workoutStats.maxDL || Math.min(999, Math.floor(levelInfo.level * 130 + 100));
+			document.getElementById('statusMaxBP').textContent = maxBPVal.toLocaleString();
+			document.getElementById('statusPushUp').textContent = (workoutStats.pushUp || Math.min(999, Math.floor(levelInfo.level * 80 + 20))).toLocaleString();
+			document.getElementById('statusMaxSQ').textContent = (workoutStats.maxSQ || Math.min(999, Math.floor(levelInfo.level * 120 + 80))).toLocaleString();
+			document.getElementById('statusPullUp').textContent = (workoutStats.pullUp || Math.min(999, Math.floor(levelInfo.level * 60 + 10))).toLocaleString();
+			document.getElementById('statusMaxDL').textContent = maxDLVal.toLocaleString();
+			document.getElementById('statusSprint').textContent = (workoutStats.sprint || Math.max(30, 60 - levelInfo.level * 0.3)).toFixed(1);
+			
+			// CALCULATE TOTAL POWER
+			// Add bonus stats from workout achievements
+			const bonusStats = calculateBonusStats(workoutStats);
+			const totalStrength = strength + bonusStats.strength;
+			const totalStamina = stamina + bonusStats.stamina;
+			const totalAgility = agility + bonusStats.agility;
+			
+			// Calculate base power using weighted formula
+			const basePower = calculateTotalPower({
+				strength: totalStrength,
+				stamina: totalStamina,
+				discipline: discipline,
+				agility: totalAgility,
+				hp: hp,
+				sp: sp
+			});
+			
+			// Apply rank multiplier (hidden bonus)
+			const displayPower = getTotalPowerWithRank(basePower, rank);
+			const powerTier = getPowerTier(displayPower);
+			
+			// Update Total Power display
+			if (document.getElementById('statusTotalPower')) {
+				document.getElementById('statusTotalPower').textContent = displayPower.toLocaleString();
+			}
+			if (document.getElementById('powerTierLabel')) {
+				document.getElementById('powerTierLabel').textContent = powerTier.label;
+				document.getElementById('powerTierLabel').style.color = powerTier.color;
+			}
+
+			// Persist computed snapshot so dashboard can pull consistent values (XP mirrors actual stored XP)
+			localStorage.setItem('profileComputed', JSON.stringify({
+				xp: storedXp,
+				rank,
+				totalPower: displayPower,
+				basePower,
+				level: levelInfo.level,
+				stats: {
+					strength: totalStrength,
+					stamina: totalStamina,
+					agility: totalAgility,
+					discipline,
+					hp,
+					sp,
+					maxBP: maxBPVal,
+					maxDL: maxDLVal
+				}
+			}));
+		}
+
+		// Edit stat function
+		function editStat(statName, element) {
+			const currentValue = element.textContent;
+			const input = document.createElement('input');
+			input.type = 'number';
+			input.className = 'stat-input';
+			input.value = currentValue;
+			input.step = statName === 'sprint' ? '0.1' : '1';
+			input.min = '0';
+			input.max = statName === 'sprint' ? '100' : '9999';
+			
+			element.replaceWith(input);
+			input.focus();
+			input.select();
+			
+			function saveStat() {
+				const newValue = parseFloat(input.value) || 0;
+				const workoutStats = JSON.parse(localStorage.getItem('workoutStats') || '{}');
+				workoutStats[statName] = newValue;
+				localStorage.setItem('workoutStats', JSON.stringify(workoutStats));
+				
+				// Replace input with span
+				const span = document.createElement('span');
+				span.className = 'value';
+				span.id = getElementId(statName);
+				span.onclick = () => editStat(statName, span);
+				span.textContent = statName === 'sprint' ? newValue.toFixed(1) : newValue.toLocaleString();
+				input.replaceWith(span);
+			}
+			
+			input.addEventListener('blur', saveStat);
+			input.addEventListener('keypress', (e) => {
+				if (e.key === 'Enter') saveStat();
+			});
+		}
+
+		function getElementId(statName) {
+			const map = {
+				'maxBP': 'statusMaxBP',
+				'pushUp': 'statusPushUp',
+				'maxSQ': 'statusMaxSQ',
+				'pullUp': 'statusPullUp',
+				'maxDL': 'statusMaxDL',
+				'sprint': 'statusSprint'
+			};
+			return map[statName];
+		}
+
+		// Load stats on page load
+		loadStats();
+
+		// Reload stats when window regains focus
+		window.addEventListener('focus', loadStats);
+	</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Gym Essentials</title>
+	<style>
+		:root { --white:#FFFFFF; --bg:#0A1223; --card:#2D3240; --deep:#070D1A; }
+		*{box-sizing:border-box}
+		body{margin:0;min-height:100vh;background:var(--bg);color:var(--white);font-family:'Segoe UI',Tahoma,Verdana,sans-serif}
+
+		/* Header */
+		.header{max-width:1200px;margin:24px auto 0;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+		.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.8px}
+		.brand-badge{width:34px;height:34px;border-radius:8px;background:var(--card);display:grid;place-items:center;font-weight:900}
+		.welcome{font-weight:800;letter-spacing:.8px;line-height:1.2;text-align:right}
+
+		/* Layout */
+		.container{max-width:900px;margin:18px auto 48px;padding:0 24px;display:grid;grid-template-columns:1fr;gap:20px}
+
+		/* Hero */
+		.hero{background:var(--bg);border:1px solid var(--card);border-radius:16px;padding:20px;display:grid;grid-template-columns:1fr;gap:16px}
+		.hero-title{font-size:clamp(26px,4vw,40px);font-weight:900;letter-spacing:.9px;margin:0}
+		.hero-excerpt{opacity:.9;margin:6px 0 0}
+		.meta{font-size:13px;opacity:.8;display:flex;gap:12px;flex-wrap:wrap}
+		.hero-media{width:100%;aspect-ratio:16/9;border-radius:12px;border:1px solid var(--card);background:#0a2035 url('assets/images/channel.png') center/cover no-repeat}
+
+		/* Article */
+		.article{background:var(--bg);border:1px solid var(--card);border-radius:16px;padding:20px}
+		.article h2{font-size:clamp(22px,3vw,30px);margin:16px 0 8px}
+		.article p{opacity:.95;line-height:1.7;margin:0 0 14px}
+		.figure{width:100%;border:1px solid var(--card);border-radius:12px;overflow:hidden;margin:14px 0}
+		.figure img{width:100%;display:block}
+		.figcap{font-size:13px;opacity:.8;padding:8px 10px;background:#0a2035}
+
+		/* Buttons */
+		.btn{appearance:none;border:1px solid var(--card);border-radius:10px;background:#1c2232;color:#fff;padding:8px 12px;font-weight:800;cursor:pointer}
+		.btn:hover{transform:translateY(-1px)}
+	</style>
+</head>
+<body>
+	<header class="header">
+		<div class="brand">
+			<div class="brand-badge">T</div>
+			<div>TIP SHEET</div>
+		</div>
+		<div class="welcome">WELCOME BACK,<br>YOU</div>
+	</header>
+
+	<div class="container">
+		<!-- Single centered content box -->
+		<article class="article">
+			<div id="articleText" style="white-space:pre-wrap;line-height:1.7;opacity:.95">
+<h2>GYM ESSENTIALS</h2>
+🧤 Gloves (Sarung Tangan Gym)
+<div class="figure">
+        <img src="assets/images/gymgloves.jpg" alt="Channel 1" />
+Fungsi & manfaat:
+Bantu grip lebih nyaman, lindungi telapak tangan dari kapalan, dan ngurangin licin karena keringat. Cocok banget buat latihan barbell, dumbbell, dan pull movements.
+Catatan:
+Ada orang yang prefer tanpa gloves, jadi ini soal kenyamanan pribadi.
+
+
+🤲 Hand Grip / Grip Strength Trainer
+			<div class="figure">
+				<img src="assets/images/handgrip.png" alt="Channel 2" />
+			</div>
+Fungsi & manfaat:
+Memperkuat genggaman tangan dan forearm. Grip sering jadi batas waktu pull up, deadlift, atau rowing. Kalau grip kuat, performa naik.
+Kapan kepake:
+Latihan pull up, deadlift, atau sekadar isi waktu luang di rumah.
+
+🔗 Lifting Strap
+            <div class="figure">
+                <img src="assets/images/liftingstrap.png" alt="Channel 3" />
+            </div>
+Fungsi & manfaat:
+Ngebantu ngegenggam bar waktu angkat berat, jadi fokus kekuatan ke otot target, bukan ke tangan.
+Cocok buat:
+Deadlift, rows, heavy pulling exercises.
+Catatan:
+Jangan ketergantungan, tapi sangat berguna di set berat.
+
+
+
+		
+⛓️ Lifting Belt
+			<div class="figure">
+                <img src="assets/images/liftingbelt.png" alt="Channel 4" />
+            </div>
+Fungsi & manfaat:
+Menstabilkan core dan punggung bawah saat angkat berat. Bantu keamanan dan kontrol.
+Cocok buat:
+Squat, deadlift, overhead press berat.
+
+🧗‍♂️ Resistance Band
+			<div class="figure">
+                <img src="assets/images/resistanceband.png" alt="Channel 5" />
+            </div>
+Fungsi Utama: Reference latihan + exercise science
+Apa yang lo dapet:
+	• library gerakan lengkap
+	• teknik, cue, biomechanics
+	• kalkulator tempo, RIR, rep max
+Kenapa penting:
+Ini kaya kamus gerakan + ilmu latihan.
+Kalau lo serius mau ngerti “kenapa”, bukan cuma ikut-ikut.
+
+🩰 Jump Rope (Tali Skipping)
+			<div class="figure">
+                <img src="assets/images/jumprope.png" alt="Channel 5" />
+            </div>
+Fungsi & manfaat:
+Cardio simpel tapi efektif, ningkatin conditioning, koordinasi, dan footwork.
+Kapan dipakai:
+Warming up, HIIT, atau conditioning singkat tapi padat.
+
+💪 Ab Roller
+			<div class="figure">
+                <img src="assets/images/abroller.png" alt="Channel 6" />
+            </div>
+Fungsi & manfaat:
+Latihan core yang intens, bantu bangun stabilitas dari core sampai punggung bawah.
+Catatan:
+Kelihatan simpel tapi berat kalau core belum kuat.
+
+🥊 Wrist Wraps
+			<div class="figure">
+                <img src="assets/images/wristwraps.png" alt="Channel 7" />
+            </div>
+Fungsi & manfaat:
+Support pergelangan tangan waktu bench press, overhead press, dan push movements lainnya.
+Cocok buat:
+Yang sering ngerasa wrist cepat capek atau kurang stabil.
+
+
+🏋️‍♂️ Pull Up Bar (Portable / Doorway)
+			<div class="figure">
+                <img src="assets/images/pullupbar.png" alt="Channel 8" />
+            </div>
+Fungsi & manfaat:
+Bisa latihan pull up, chin up, dan core di rumah tanpa gym.
+Catatan:
+Pastikan kuat dan aman pas dipasang.
+		</article>
+	</div>
+	<script>
+		(function setWelcome(){
+			const el=document.querySelector('.welcome');
+			if(!el)return;
+			const profile=JSON.parse(localStorage.getItem('userProfile')||'{}');
+			const name=(profile.name||'YOU').toUpperCase();
+			el.innerHTML=`WELCOME BACK,<br>${name}`;
+		})();
+	</script>
+</body>
+</html>

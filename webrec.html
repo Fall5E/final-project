@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Web Picks</title>
+	<style>
+		:root { --white:#FFFFFF; --bg:#0A1223; --card:#2D3240; --deep:#070D1A; }
+		*{box-sizing:border-box}
+		body{margin:0;min-height:100vh;background:var(--bg);color:var(--white);font-family:'Segoe UI',Tahoma,Verdana,sans-serif}
+
+		/* Header */
+		.header{max-width:1200px;margin:24px auto 0;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+		.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.8px}
+		.brand-badge{width:34px;height:34px;border-radius:8px;background:var(--card);display:grid;place-items:center;font-weight:900}
+		.welcome{font-weight:800;letter-spacing:.8px;line-height:1.2;text-align:right}
+
+		/* Layout */
+		.container{max-width:900px;margin:18px auto 48px;padding:0 24px;display:grid;grid-template-columns:1fr;gap:20px}
+
+		/* Hero */
+		.hero{background:var(--bg);border:1px solid var(--card);border-radius:16px;padding:20px;display:grid;grid-template-columns:1fr;gap:16px}
+		.hero-title{font-size:clamp(26px,4vw,40px);font-weight:900;letter-spacing:.9px;margin:0}
+		.hero-excerpt{opacity:.9;margin:6px 0 0}
+		.meta{font-size:13px;opacity:.8;display:flex;gap:12px;flex-wrap:wrap}
+		.hero-media{width:100%;aspect-ratio:16/9;border-radius:12px;border:1px solid var(--card);background:#0a2035 url('assets/images/channel.png') center/cover no-repeat}
+
+		/* Article */
+		.article{background:var(--bg);border:1px solid var(--card);border-radius:16px;padding:20px}
+		.article h2{font-size:clamp(22px,3vw,30px);margin:16px 0 8px}
+		.article p{opacity:.95;line-height:1.7;margin:0 0 14px}
+		.figure{width:100%;border:1px solid var(--card);border-radius:12px;overflow:hidden;margin:14px 0}
+		.figure img{width:100%;display:block}
+		.figcap{font-size:13px;opacity:.8;padding:8px 10px;background:#0a2035}
+
+		/* Buttons */
+		.btn{appearance:none;border:1px solid var(--card);border-radius:10px;background:#1c2232;color:#fff;padding:8px 12px;font-weight:800;cursor:pointer}
+		.btn:hover{transform:translateY(-1px)}
+	</style>
+</head>
+<body>
+	<header class="header">
+		<div class="brand">
+			<div class="brand-badge">T</div>
+			<div>TIP SHEET</div>
+		</div>
+		<div class="welcome">WELCOME BACK,<br>YOU</div>
+	</header>
+
+	<div class="container">
+		<!-- Single centered content box -->
+		<article class="article">
+			<div id="articleText" style="white-space:pre-wrap;line-height:1.7;opacity:.95">
+<h2>WEB PICKS</h2>
+1️⃣ MuscleWiki.com
+<div class="figure">
+        <img src="assets/images/musclewiki.png" alt="Channel 1" />
+Fungsi Utama: Reference exercise & muscle guide
+Apa yang lo dapet:
+	• daftar semua otot utama
+	• latihan yang sesuai tiap otot
+	• gambar + penjelasan cara gerak
+Kenapa penting:
+Kalau lo nggak yakin latihan ini ngefek ke otot mana, buka sini.
+Ideal buat:
+	• pemula yang bingung pick exercise
+	• orang yang mau teknik lebih jelas
+Cara pake cepat:
+Klik otot yang mau lo fokus, terus pilih variannya.
+2️⃣ SuperHeroJacked.com
+			<div class="figure">
+				<img src="assets/images/superherojacked.png" alt="Channel 2" />
+			</div>
+Fungsi Utama: Exercise database + workout plans
+Apa yang lo dapet:
+	• rutinitas dengan tujuan spesifik
+	• contoh video latihan
+	• sample program (muscle building, fat loss, strength)
+Kenapa penting:
+Begitu lo punya tujuan jelas, lo bisa nyocokin program yang udah “blueprint”-nya.
+Ga perlu nebak workout apa hari ini.
+
+Ideal buat:
+    • orang dengan goal spesifik
+    • yang mau program terstruktur langsung pake
+3️⃣ Calculator.net — Calorie Calculator
+            <div class="figure">
+                <img src="assets/images/caloriecalc.png" alt="Channel 3" />
+            </div>
+Fungsi Utama: Hitung kebutuhan kalori harian lo
+Apa yang lo dapet:
+	• kebutuhan maintenance
+	• rekomendasi kalori buat bulking
+	• rekomendasi kalori buat diet
+Kenapa penting:
+Lo bisa bener-bener tau angka yang harus dimakan,
+bukan cuma “kira-kira aja”.
+Ini dasar diet/bulking yang valid.
+
+
+
+		
+4️⃣ StrongLifts.com
+			<div class="figure">
+                <img src="assets/images/stronglifts.png" alt="Channel 4" />
+            </div>
+Fungsi Utama: Program 5×5 strength training
+Apa yang lo dapet:
+	• metode progresif
+	• log latihan
+	• panduan increment beban
+Kenapa penting:
+Kalau lo fokus strength (barbel heavy), ini template yang udah terbukti.
+
+
+
+
+5️⃣ ExRx.net
+			<div class="figure">
+                <img src="assets/images/exrx.png" alt="Channel 5" />
+            </div>
+Fungsi Utama: Reference latihan + exercise science
+Apa yang lo dapet:
+	• library gerakan lengkap
+	• teknik, cue, biomechanics
+	• kalkulator tempo, RIR, rep max
+Kenapa penting:
+Ini kaya kamus gerakan + ilmu latihan.
+Kalau lo serius mau ngerti “kenapa”, bukan cuma ikut-ikut.
+		</article>
+	</div>
+	<script>
+		(function setWelcome(){
+			const el=document.querySelector('.welcome');
+			if(!el)return;
+			const profile=JSON.parse(localStorage.getItem('userProfile')||'{}');
+			const name=(profile.name||'YOU').toUpperCase();
+			el.innerHTML=`WELCOME BACK,<br>${name}`;
+		})();
+	</script>
+</body>
+</html>

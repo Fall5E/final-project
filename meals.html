@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Meals</title>
+	<style>
+		:root { --white:#FFFFFF; --bg:#0A1223; --card:#2D3240; --deep:#070D1A; }
+		*{box-sizing:border-box}
+		body{margin:0;min-height:100vh;background:var(--bg);color:var(--white);font-family:'Segoe UI',Tahoma,Verdana,sans-serif}
+
+		.header{max-width:1200px;margin:24px auto 16px;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+		.welcome{font-weight:800;letter-spacing:.8px;line-height:1.2}
+		.nav{display:flex;gap:18px;flex-wrap:wrap}
+		.nav a{text-decoration:none;color:#fff;font-weight:700;letter-spacing:.6px;opacity:.9}
+		.nav a:hover{opacity:1}
+
+		.container{max-width:900px;margin:48px auto;padding:0 24px;display:grid;place-items:center}
+		.panel{width:100%;background:var(--bg);border:1px solid var(--card);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5);padding:32px 24px;position:relative;min-height:520px;display:flex;flex-direction:column;gap:16px}
+
+		.add-btn{position:absolute;top:16px;right:16px;appearance:none;border:1px solid rgba(255,255,255,.25);background:var(--deep);color:#fff;padding:10px 14px;border-radius:10px;font-weight:800;letter-spacing:.5px;cursor:pointer}
+		.add-btn:hover{transform:translateY(-1px)}
+
+		.title{font-size:clamp(28px,5vw,42px);font-weight:900;letter-spacing:.8px;margin-bottom:4px}
+		.subtitle{opacity:.8;font-weight:600;letter-spacing:.5px;margin-bottom:12px}
+		.date-controls{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:10px;background:#1c2232;border-radius:10px;border:1px solid rgba(255,255,255,.12)}
+		.date-btn{appearance:none;border:1px solid rgba(255,255,255,.2);background:var(--deep);color:#fff;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:16px}
+		.date-btn:hover{transform:translateY(-1px)}
+		.date-display{flex:1;text-align:center;font-weight:700;letter-spacing:.5px;font-size:15px}
+		.date-input{background:#0a1223;border:1px solid rgba(255,255,255,.2);border-radius:8px;color:#fff;padding:8px 12px;font-weight:700;cursor:pointer}
+
+		.list{flex:1;display:flex;flex-direction:column;gap:12px;overflow:auto;padding-right:6px}
+		.empty{padding:18px;border:1px dashed rgba(255,255,255,.25);border-radius:12px;text-align:center;opacity:.8}
+		.meal-item{background:#1c2232;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px 16px;font-weight:700;letter-spacing:.4px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+		.meal-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+		.tag{padding:6px 10px;border-radius:20px;background:#0a2035;border:1px solid rgba(255,255,255,.12);font-size:12px;font-weight:800;letter-spacing:.5px}
+
+		.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,18,35,.6);backdrop-filter:blur(4px);z-index:100}
+		.modal.show{display:grid}
+		.modal-card{width:min(440px,92vw);background:var(--card);border:1px solid rgba(255,255,255,.16);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.6);padding:18px}
+		.modal-label{font-weight:700;margin-bottom:8px}
+		.modal-input{width:100%;background:#1c2232;border:1px solid rgba(255,255,255,.2);border-radius:10px;color:#fff;padding:12px 14px;font-size:16px;margin-bottom:8px}
+		.helper{font-size:13px;opacity:.8;margin-bottom:12px}
+		.modal-actions{display:flex;gap:10px}
+		.modal-btn{appearance:none;border:none;border-radius:10px;font-weight:700;cursor:pointer;padding:10px 20px;flex:1}
+		.modal-btn.ok{background:#3BAAD8;color:#000}
+		.modal-btn.cancel{background:#2d4a5a;color:#fff}
+	</style>
+</head>
+<body>
+	<header class="header">
+		<div class="welcome">WELCOME BACK,<br>MUHAMMAD NAUFAL N.S.</div>
+		<nav class="nav">
+			<a href="dashboard.html">HOME</a>
+			<a href="stats.html">STATS</a>
+			<a href="hydration.html">HYDRATION</a>
+			<a href="sleep.html">SLEEP</a>
+			<a href="steps.html">STEPS</a>
+			<a href="meals.html">MEALS</a>
+			<a href="work.html">WORK</a>
+			<a href="still_on_working.html">ANALYTIC</a>
+			<a href="tips.html">TIPS</a>
+			<a href="notes.html">NOTES</a>
+		</nav>
+	</header>
+
+	<div class="container">
+		<div class="panel">
+			<button class="add-btn" id="addBtn">ADD MEAL</button>
+			<div class="title">MEALS</div>
+			<div class="subtitle">Track your daily meals</div>
+			<div class="date-controls">
+				<button class="date-btn" id="prevDay">◀</button>
+				<input type="date" class="date-input" id="dateInput">
+				<div class="date-display" id="dateDisplay">Today</div>
+				<button class="date-btn" id="nextDay">▶</button>
+			</div>
+			<div class="list" id="mealList"></div>
+		</div>
+	</div>
+
+	<!-- Custom Modal -->
+	<div class="modal" id="modal">
+		<div class="modal-card">
+			<div class="modal-label">Meal name</div>
+			<input class="modal-input" id="mealInput" type="text" maxlength="30" placeholder="e.g. Grilled chicken salad" />
+			<div class="helper">Max 30 characters. Keep it short and clear.</div>
+			<div class="modal-actions">
+				<button class="modal-btn ok" id="okBtn">OK</button>
+				<button class="modal-btn cancel" id="cancelBtn">Cancel</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		(function setWelcome() {
+			const el = document.querySelector('.welcome');
+			if (!el) return;
+			const profile = JSON.parse(localStorage.getItem('userProfile') || '{}');
+			const name = (profile.name || 'MUHAMMAD NAUFAL N.S.').toUpperCase();
+			el.innerHTML = `WELCOME BACK,<br>${name}`;
+		})();
+
+		const mealList = document.getElementById('mealList');
+		const modal = document.getElementById('modal');
+		const mealInput = document.getElementById('mealInput');
+		const okBtn = document.getElementById('okBtn');
+		const cancelBtn = document.getElementById('cancelBtn');
+		const dateInput = document.getElementById('dateInput');
+		const dateDisplay = document.getElementById('dateDisplay');
+		const prevDayBtn = document.getElementById('prevDay');
+		const nextDayBtn = document.getElementById('nextDay');
+
+		const API_URL = 'http://localhost:3000/api';
+		const USER_ID = 1;
+
+		// Current selected date
+		let currentDate = new Date();
+		currentDate.setHours(0, 0, 0, 0);
+
+		// Get date string in YYYY-MM-DD format (local time)
+		function getDateKey(date) {
+			const year = date.getFullYear();
+			const month = String(date.getMonth() + 1).padStart(2, '0');
+			const day = String(date.getDate()).padStart(2, '0');
+			return `${year}-${month}-${day}`;
+		}
+
+		// Format date for display
+		function formatDateDisplay(date) {
+			const today = new Date();
+			today.setHours(0, 0, 0, 0);
+			if (date.getTime() === today.getTime()) return 'Today';
+			const yesterday = new Date(today);
+			yesterday.setDate(yesterday.getDate() - 1);
+			if (date.getTime() === yesterday.getTime()) return 'Yesterday';
+			return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+		}
+
+		// Load meals from API for specific date
+		async function getMealsForDate(date) {
+			try {
+				const dateKey = getDateKey(date);
+				const response = await fetch(`${API_URL}/meals/date/${dateKey}?user_id=${USER_ID}`);
+				if (!response.ok) throw new Error('Failed to load meals');
+				const data = await response.json();
+				return data.meals || [];
+			} catch (error) {
+				console.error('Error loading meals:', error);
+				return [];
+			}
+		}
+
+		// Update date display
+		function updateDateDisplay() {
+			dateInput.value = getDateKey(currentDate);
+			dateDisplay.textContent = formatDateDisplay(currentDate);
+			renderMeals();
+		}
+
+		// Render meals for current date
+		async function renderMeals() {
+			const meals = await getMealsForDate(currentDate);
+			mealList.innerHTML = '';
+			if (!meals.length) {
+				mealList.innerHTML = '<div class="empty">No meals added for this date. Tap "ADD MEAL" to start logging.</div>';
+				return;
+			}
+			meals.forEach(item => {
+				const row = document.createElement('div');
+				row.className = 'meal-item';
+				const name = document.createElement('div');
+				name.className = 'meal-name';
+				name.textContent = item.name;
+				const time = new Date(item.created_at || `${item.date}T00:00:00`);
+				const badge = document.createElement('div');
+				badge.className = 'tag';
+				badge.textContent = isNaN(time.getTime())
+					? '—'
+					: time.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+				row.appendChild(name);
+				row.appendChild(badge);
+				mealList.appendChild(row);
+			});
+		}
+
+		function openModal() {
+			modal.classList.add('show');
+			mealInput.value = '';
+			setTimeout(() => mealInput.focus(), 50);
+		}
+
+		function closeModal() {
+			modal.classList.remove('show');
+		}
+
+		// Date navigation
+		prevDayBtn.addEventListener('click', () => {
+			currentDate.setDate(currentDate.getDate() - 1);
+			updateDateDisplay();
+		});
+
+		nextDayBtn.addEventListener('click', () => {
+			currentDate.setDate(currentDate.getDate() + 1);
+			updateDateDisplay();
+		});
+
+		dateInput.addEventListener('change', (e) => {
+			const selected = new Date(e.target.value + 'T00:00:00');
+			if (!isNaN(selected.getTime())) {
+				currentDate = selected;
+				updateDateDisplay();
+			}
+		});
+
+		okBtn.addEventListener('click', async () => {
+			const text = mealInput.value.trim();
+			if (!text) { alert('Please enter a meal.'); return; }
+			if (text.length > 30) { alert('Meal name must be 30 characters or fewer.'); return; }
+			
+			try {
+				const dateKey = getDateKey(currentDate);
+				const response = await fetch(`${API_URL}/meals`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						user_id: USER_ID,
+						date: dateKey,
+						name: text
+					})
+				});
+				
+				if (!response.ok) throw new Error('Failed to add meal');
+				
+				await renderMeals();
+				closeModal();
+			} catch (error) {
+				console.error('Error adding meal:', error);
+				alert('Failed to add meal. Make sure the server is running.');
+			}
+		});
+
+		cancelBtn.addEventListener('click', closeModal);
+		document.getElementById('addBtn').addEventListener('click', openModal);
+		document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+		modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+		mealInput.addEventListener('keydown', e => { if (e.key === 'Enter') okBtn.click(); });
+
+		// Initialize
+		updateDateDisplay();
+	</script>
+</body>
+</html>

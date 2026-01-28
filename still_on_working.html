@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Page in Progress</title>
+	<style>
+		:root {
+			--bg: #0c111b;
+			--panel: #101827;
+			--text: #e5f0ff;
+			--muted: #9db2cc;
+			--primary: #2d6cf6;
+			--glow: rgba(45, 108, 246, 0.35);
+		}
+
+		* { box-sizing: border-box; }
+		body {
+			margin: 0;
+			height: 100vh;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background: radial-gradient(900px 600px at 20% 20%, #141a2e 0%, #0e1426 45%, var(--bg) 100%);
+			color: var(--text);
+			font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+		}
+
+		.card {
+			background: linear-gradient(180deg, rgba(16,24,39,.9), rgba(12,16,28,.9));
+			border: 1px solid rgba(255,255,255,.1);
+			border-radius: 14px;
+			box-shadow: 0 12px 36px rgba(0,0,0,.55), 0 0 30px var(--glow);
+			padding: 32px;
+			max-width: 520px;
+			text-align: center;
+		}
+
+		.title {
+			font-size: 26px;
+			font-weight: 800;
+			letter-spacing: 1px;
+			margin: 0 0 10px 0;
+			color: var(--text);
+		}
+
+		.subtitle {
+			margin: 0 0 18px 0;
+			color: var(--muted);
+			font-size: 15px;
+		}
+
+		.badge {
+			display: inline-block;
+			padding: 6px 12px;
+			border-radius: 999px;
+			background: rgba(45,108,246,0.15);
+			border: 1px solid rgba(45,108,246,0.45);
+			color: var(--text);
+			font-weight: 700;
+			letter-spacing: .5px;
+			margin-bottom: 12px;
+		}
+
+		.link {
+			display: inline-block;
+			margin-top: 16px;
+			color: var(--primary);
+			text-decoration: none;
+			font-weight: 700;
+		}
+
+		.link:hover {
+			text-decoration: underline;
+		}
+	</style>
+</head>
+<body>
+	<div class="card">
+		<div class="badge">IN PROGRESS</div>
+		<div class="title">We're still building this page</div>
+		<div class="subtitle">Thanks for checking in! Come back soon to see the finished content.</div>
+		<a class="link" href="dashboard.html">← Back to Dashboard</a>
+	</div>
+</body>
+</html>

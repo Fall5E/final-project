@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Landing Page</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="video-container">
+    <video autoplay loop muted>
+      <source src="assets/videos/background_vid.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+  </div>
+
+  <audio id="bgMusic" loop playsinline>
+    <source src="assets/audio/background_music.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="image-container" style="position: relative;">
+    <img src="assets/images/notification_landingpage.png" alt="Notification Image">
+    <a href="signup.html" class="custom-button">Start</a>
+  </div>
+
+  <script>
+    const audio = document.getElementById('bgMusic');
+    if (audio) {
+      audio.src = 'assets/audio/background_music.mp3';
+      audio.volume = 0.5;
+      const playPromise = audio.play();
+      if (playPromise) {
+        playPromise.catch(() => {
+          document.addEventListener('click', () => audio.play(), { once: true });
+        });
+      }
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Sign Up</title>
+	<link rel="stylesheet" href="styles.css">
+</head>
+<body class="signup-body">
+	<main class="signup-page">
+		<section class="signup-left">
+			<div class="signup-card">
+				<h1 class="signup-title">Create your account</h1>
+
+				<form class="signup-form">
+					<label class="field-label" for="name">Name</label>
+					<input id="name" name="name" type="text" placeholder="Enter your name" required>
+
+					<label class="field-label" for="username">Username</label>
+					<input id="username" name="username" type="text" placeholder="Choose a username" required>
+
+
+					<label class="checkbox-row">
+						<input type="checkbox" name="terms" required>
+						<span>I agree to the <a href="#">terms &amp; policy</a></span>
+					</label>
+
+					<button type="submit" class="primary-btn">Signup</button>
+				</form>
+
+				<p class="form-feedback" id="signup-feedback" aria-live="polite"></p>
+
+
+				<p class="signin-link">Have an account? <a href="login.html">Sign In</a></p>
+			</div>
+		</section>
+
+		<section class="signup-right" aria-label="Promo image area">
+			<!-- Replace the URL below with your own hero image -->
+			<div class="signup-hero" role="img" aria-label="Signup illustration"></div>
+		</section>
+	</main>
+
+	<script>
+		const signupForm = document.querySelector('.signup-form');
+		const signupFeedback = document.getElementById('signup-feedback');
+
+		function sanitize(value) {
+			return (value || '').trim();
+		}
+
+		signupForm.addEventListener('submit', (e) => {
+			e.preventDefault();
+			const name = sanitize(document.getElementById('name').value);
+			const username = sanitize(document.getElementById('username').value);
+			if (!name || !username) {
+				signupFeedback.textContent = 'Fill in both fields to continue.';
+				return;
+			}
+			signupFeedback.textContent = 'Redirecting...';
+			const params = new URLSearchParams({ name, username });
+			window.location.href = `login.html?${params.toString()}`;
+		});
+	</script>
+</body>
+</html>

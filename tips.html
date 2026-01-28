@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Tips</title>
+	<style>
+		:root { --bg:#0A1223; --text:#ffffff; }
+		*{box-sizing:border-box}
+		body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:'Segoe UI',Tahoma,Verdana,sans-serif;}
+		.header{max-width:1200px;margin:24px auto 18px;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+		.welcome{font-weight:800;letter-spacing:.8px;line-height:1.2}
+		.nav{display:flex;gap:18px;flex-wrap:wrap}
+		.nav a{text-decoration:none;color:#fff;font-weight:700;letter-spacing:.6px;opacity:.9}
+		.nav a:hover{opacity:1}
+		.grid{max-width:1200px;margin:0 auto;padding:0 24px 32px;display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));}
+		.card{position:relative;border-radius:16px;overflow:hidden;min-height:210px;border:1px solid rgba(255,255,255,.15);box-shadow:0 12px 28px rgba(0,0,0,.45);}
+		.card img{display:block;width:100%;height:100%;object-fit:cover;}
+	</style>
+</head>
+<body>
+	<header class="header">
+		<div class="welcome">WELCOME BACK,<br>MUHAMMAD NAUFAL N.S.</div>
+		<nav class="nav">
+			<a href="dashboard.html">HOME</a><a href="stats.html">STATS</a><a href="hydration.html">HYDRATION</a><a href="sleep.html">SLEEP</a><a href="steps.html">STEPS</a><a href="meals.html">MEALS</a><a href="work.html">WORK</a><a href="still_on_working.html">ANALYTIC</a><a href="tips.html">TIPS</a><a href="notes.html">NOTES</a>
+		</nav>
+	</header>
+
+	<main class="grid">
+		<a class="card" href="https://youtube.com/playlist?list=PLSUnT8OHTl9W4Z3k6P4LZhlVAzj8Z0Z5-&si=wjjzQ0shGIKl_8i3" target="_blank" rel="noopener noreferrer">
+			<img src="assets/images/playlist.png" alt="Playlist">
+		</a>
+		<a class="card" href="pushpull.html">
+			<img src="assets/images/pushpull.png" alt="Push Up and Pull Up Tips">
+		</a>
+		<a class="card" href="cardio.html">
+			<img src="assets/images/cardio.png" alt="Cardio Tips">
+		</a>
+		<a class="card" href="channel.html">
+			<img src="assets/images/channel.png" alt="Channel Recommendation">
+		</a>
+		<a class="card" href="webrec.html">
+			<img src="assets/images/web.png" alt="Website Recommendation">
+		</a>
+		<a class="card" href="apps.html">
+			<img src="assets/images/apps.png" alt="Application Recommendation">
+		</a>
+		<a class="card" href="gymessential.html">
+			<img src="assets/images/essential.png" alt="Workout Essential">
+		</a>
+		<a class="card" href="attitude.html">
+			<img src="assets/images/attitude.png" alt="Gym Attitude">
+		</a>
+		<a class="card" href="nutrition.html">
+			<img src="assets/images/nutrition.png" alt="Nutrition Tips">
+		</a>
+	</main>
+
+	<script>
+		(function setWelcome(){
+			const el=document.querySelector('.welcome');
+			if(!el)return;
+			const profile=JSON.parse(localStorage.getItem('userProfile')||'{}');
+			const name=(profile.name||'MUHAMMAD NAUFAL N.S.').toUpperCase();
+			el.innerHTML=`WELCOME BACK,<br>${name}`;
+		})();
+	</script>
+</body>
+</html>

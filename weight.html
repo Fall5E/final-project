@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Weight</title>
+	<style>
+		:root { --white:#FFFFFF; --bg:#0A1223; --card:#2D3240; --deep:#070D1A; }
+		*{box-sizing:border-box}
+		body{margin:0;min-height:100vh;background:#0A1223;color:#fff;font-family:"Segoe UI",Tahoma,Verdana,sans-serif}
+
+		/* Header + nav */
+		.header{max-width:1200px;margin:24px auto 16px;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+		.welcome{font-weight:800;letter-spacing:.8px}
+		.nav{display:flex;gap:18px}
+		.nav a{color:#fff;text-decoration:none;font-weight:700;letter-spacing:.6px;opacity:.9}
+		.nav a:hover{opacity:1}
+
+		/* Two-panel grid */
+		.grid{max-width:1200px;margin:0 auto;padding:0 24px;display:grid;gap:24px;grid-template-columns:1fr 1fr}
+		@media(max-width:900px){.grid{grid-template-columns:1fr}}
+
+		/* Panel card */
+		.panel{background:linear-gradient(180deg,#1e2433,var(--card));border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:24px;position:relative}
+		.panel h2{margin:0 0 8px;font-weight:800;letter-spacing:.8px}
+		.panel .input-btn{position:absolute;top:18px;right:18px;appearance:none;border:1px solid rgba(255,255,255,.25);background:var(--deep);color:#fff;padding:8px 12px;border-radius:8px;font-weight:800;letter-spacing:.5px;cursor:pointer}
+		.panel .input-btn:hover{transform:translateY(-1px)}
+		.number{font-size:72px;font-weight:900;letter-spacing:.04em;margin:4px 0 18px}
+
+		/* Scale SVG box */
+		.scale{display:grid;place-items:center}
+		.scale svg{width:160px;height:160px}
+
+		/* Modal */
+		.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,18,35,.6);backdrop-filter:blur(4px)}
+		.modal.show{display:grid}
+		.modal-card{width:min(420px,92vw);background:var(--card);border:1px solid rgba(255,255,255,.16);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.6);padding:18px}
+		.modal-title{font-weight:800;margin-bottom:8px}
+		.field{display:flex;gap:10px}
+		.field input{flex:1;background:#1c2232;border:1px solid rgba(255,255,255,.2);border-radius:10px;color:#fff;padding:12px 14px;font-size:16px}
+		.actions{display:flex;gap:10px;margin-top:12px}
+		.btn{appearance:none;border:none;background:var(--deep);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+		.btn.secondary{background:#1c2232;border:1px solid rgba(255,255,255,.2)}
+	</style>
+	</head>
+	<body>
+		<header class="header">
+			<div class="welcome">WELCOME BACK,<br/>MUHAMMAD NAUFAL N.S.</div>
+			<nav class="nav">
+				<a href="dashboard.html">HOME</a><a href="stats.html">STATS</a><a href="hydration.html">HYDRATION</a><a href="sleep.html">SLEEP</a><a href="steps.html">STEPS</a><a href="meals.html">MEALS</a><a href="work.html">WORK</a><a href="still_on_working.html">ANALYTIC</a><a href="tips.html">TIPS</a><a href="notes.html">NOTES</a>
+			</nav>
+		</header>
+
+		<main class="grid">
+			<!-- Current weight panel -->
+			<section class="panel" id="panelCurrent">
+				<h2>INPUT YOUR CURRENT WEIGHT</h2>
+				<button class="input-btn" data-target="current">INPUT WEIGHT</button>
+				<div class="number" id="currentValue">0</div>
+				<div class="scale">
+					<img src="assets/images/weightred.png" alt="red scale" />
+				</div>
+			</section>
+
+			<!-- Target weight panel -->
+			<section class="panel" id="panelTarget">
+				<h2>INPUT YOUR TARGET WEIGHT</h2>
+				<button class="input-btn" data-target="target">INPUT WEIGHT</button>
+				<div class="number" id="targetValue">0</div>
+				<div class="scale">
+					<img src="assets/images/weightblue.png" alt="cyan scale" />
+				</div>
+			</section>
+		</main>
+
+		<!-- Modal shared by both panels -->
+		<div class="modal" id="modal">
+			<div class="modal-card">
+				<div class="modal-title" id="modalTitle">Enter Weight</div>
+				<div class="field">
+					<input id="weightInput" type="number" step="0.1" min="0" placeholder="e.g. 60" />
+				</div>
+				<div class="actions">
+					<button class="btn" id="saveBtn">Save</button>
+					<button class="btn secondary" id="cancelBtn">Cancel</button>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			(function setWelcome(){
+				const el=document.querySelector('.welcome');
+				if(!el)return;
+				const profile=JSON.parse(localStorage.getItem('userProfile')||'{}');
+				const name=(profile.name||'MUHAMMAD NAUFAL N.S.').toUpperCase();
+				el.innerHTML=`WELCOME BACK,<br>${name}`;
+			})();
+
+			// Restore saved values
+			const currentEl = document.getElementById('currentValue');
+			const targetEl  = document.getElementById('targetValue');
+			const savedCurrent = localStorage.getItem('weight_current');
+			const savedTarget  = localStorage.getItem('weight_target');
+			if (savedCurrent) currentEl.textContent = parseFloat(savedCurrent).toString();
+			if (savedTarget)  targetEl.textContent  = parseFloat(savedTarget).toString();
+
+			// Modal controls
+			const modal = document.getElementById('modal');
+			const input = document.getElementById('weightInput');
+			const saveBtn = document.getElementById('saveBtn');
+			const cancelBtn = document.getElementById('cancelBtn');
+			const modalTitle = document.getElementById('modalTitle');
+			let activeTarget = 'current';
+
+			function openModal(target) {
+				activeTarget = target;
+				modal.classList.add('show');
+				modalTitle.textContent = target === 'current' ? 'Enter Your Current Weight' : 'Enter Your Target Weight';
+				input.value = '';
+				setTimeout(() => input.focus(), 50);
+			}
+			function closeModal(){ modal.classList.remove('show'); }
+
+			document.querySelectorAll('.input-btn').forEach(btn => {
+				btn.addEventListener('click', () => openModal(btn.dataset.target));
+			});
+			cancelBtn.addEventListener('click', closeModal);
+			document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+			modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+			saveBtn.addEventListener('click', () => {
+				const v = parseFloat(input.value);
+				if (isNaN(v) || v < 0) { alert('Please enter a valid number'); return; }
+				if (activeTarget === 'current') { currentEl.textContent = v.toString(); localStorage.setItem('weight_current', v); }
+				else { targetEl.textContent = v.toString(); localStorage.setItem('weight_target', v); }
+				closeModal();
+			});
+		</script>
+	</body>
+	</html>

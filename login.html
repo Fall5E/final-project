@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Login</title>
+	<link rel="stylesheet" href="styles.css">
+</head>
+<body class="login-body">
+	<main class="login-page">
+		<section class="login-left">
+			<div class="login-card">
+				<h1 class="login-title">Welcome back!</h1>
+				<p class="login-subtitle">Enter your Credentials to access your account</p>
+				<p class="login-success" id="login-success" aria-live="polite"></p>
+
+				<form class="login-form">
+					<label class="field-label" for="login-name">Name</label>
+					<input id="login-name" name="name" type="text" placeholder="Enter the name you signed up with" required>
+
+					<label class="field-label" for="login-username">Username</label>
+					<input id="login-username" name="username" type="text" placeholder="Enter your username" required>
+
+					<p class="login-note">Use the same name and username you signed up with so your profile matches.</p>
+
+					<button type="submit" class="primary-btn">Login</button>
+				</form>
+
+				<p class="form-feedback" id="login-feedback" aria-live="polite"></p>
+
+				<p class="signup-link">Don't have an account? <a href="signup.html">Sign Up</a></p>
+			</div>
+		</section>
+
+		<section class="login-right">
+		</section>
+	</main>
+
+<script>
+	const loginForm = document.querySelector('.login-form');
+	const loginFeedback = document.getElementById('login-feedback');
+	const loginSuccess = document.getElementById('login-success');
+	const loginNameInput = document.getElementById('login-name');
+	const loginUsernameInput = document.getElementById('login-username');
+
+	function sanitize(str) {
+		return (str || '').trim();
+	}
+
+	function saveProfileSession(name, username) {
+		const safeName = sanitize(name) || 'User';
+		const safeUsername = sanitize(username) || 'user';
+		const existing = JSON.parse(localStorage.getItem('userProfile') || '{}');
+		const profile = {
+			...existing,
+			name: safeName,
+			email: safeUsername,
+			username: safeUsername,
+			level: existing.level || 1,
+			xp: existing.xp || 0,
+			avatar: existing.avatar || null
+		};
+		localStorage.setItem('userProfile', JSON.stringify(profile));
+		localStorage.removeItem('profileComputed');
+	}
+
+	// Preserve existing prefill UX but skip any API calls
+	const prefillFromSignup = () => {
+		const params = new URLSearchParams(window.location.search);
+		const prefName = params.get('name');
+		const prefUsername = params.get('username');
+		if (prefName) loginNameInput.value = prefName;
+		if (prefUsername) loginUsernameInput.value = prefUsername;
+		if (prefName || prefUsername) {
+			loginSuccess.textContent = 'Account created. Use the same name and username to login.';
+		}
+	};
+
+	prefillFromSignup();
+
+	// Doorway-only behavior: no API, just navigate to dashboard
+	loginForm.addEventListener('submit', (e) => {
+		e.preventDefault();
+		loginFeedback.textContent = '';
+		const name = sanitize(loginNameInput.value);
+		const username = sanitize(loginUsernameInput.value);
+		if (!name || !username) {
+			loginFeedback.textContent = 'Both name and username are required.';
+			return;
+		}
+		saveProfileSession(name, username);
+		window.location.href = 'dashboard.html';
+	});
+</script>
+</body>
+</html>

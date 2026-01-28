@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>App Picks</title>
+	<style>
+		:root { --white:#FFFFFF; --bg:#0A1223; --card:#2D3240; --deep:#070D1A; }
+		*{box-sizing:border-box}
+		body{margin:0;min-height:100vh;background:var(--bg);color:var(--white);font-family:'Segoe UI',Tahoma,Verdana,sans-serif}
+
+		/* Header */
+		.header{max-width:1200px;margin:24px auto 0;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+		.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.8px}
+		.brand-badge{width:34px;height:34px;border-radius:8px;background:var(--card);display:grid;place-items:center;font-weight:900}
+		.welcome{font-weight:800;letter-spacing:.8px;line-height:1.2;text-align:right}
+
+		/* Layout */
+		.container{max-width:900px;margin:18px auto 48px;padding:0 24px;display:grid;grid-template-columns:1fr;gap:20px}
+
+		/* Hero */
+		.hero{background:var(--bg);border:1px solid var(--card);border-radius:16px;padding:20px;display:grid;grid-template-columns:1fr;gap:16px}
+		.hero-title{font-size:clamp(26px,4vw,40px);font-weight:900;letter-spacing:.9px;margin:0}
+		.hero-excerpt{opacity:.9;margin:6px 0 0}
+		.meta{font-size:13px;opacity:.8;display:flex;gap:12px;flex-wrap:wrap}
+		.hero-media{width:100%;aspect-ratio:16/9;border-radius:12px;border:1px solid var(--card);background:#0a2035 url('assets/images/channel.png') center/cover no-repeat}
+
+		/* Article */
+		.article{background:var(--bg);border:1px solid var(--card);border-radius:16px;padding:20px}
+		.article h2{font-size:clamp(22px,3vw,30px);margin:16px 0 8px}
+		.article p{opacity:.95;line-height:1.7;margin:0 0 14px}
+		.figure{width:100%;border:1px solid var(--card);border-radius:12px;overflow:hidden;margin:14px 0}
+		.figure img{width:100%;display:block}
+		.figcap{font-size:13px;opacity:.8;padding:8px 10px;background:#0a2035}
+
+		/* Buttons */
+		.btn{appearance:none;border:1px solid var(--card);border-radius:10px;background:#1c2232;color:#fff;padding:8px 12px;font-weight:800;cursor:pointer}
+		.btn:hover{transform:translateY(-1px)}
+	</style>
+</head>
+<body>
+	<header class="header">
+		<div class="brand">
+			<div class="brand-badge">T</div>
+			<div>TIP SHEET</div>
+		</div>
+		<div class="welcome">WELCOME BACK,<br>YOU</div>
+	</header>
+
+	<div class="container">
+		<!-- Single centered content box -->
+		<article class="article">
+			<div id="articleText" style="white-space:pre-wrap;line-height:1.7;opacity:.95">
+<h2>APP PICKS</h2>
+1️⃣ MyFitnessPal
+<div class="figure">
+		<img src="assets/images/myfitnesspal.png" alt="Channel 1" />
+</div>
+Fungsi Utama:
+Kalori & nutrition tracking
+Kenapa penting:
+Ini salah satu app terbaik buat nyatet apa yang lo makan, lihat kalori, dan hitung protein, karbo, lemak secara detail.
+Kegunaan praktis:
+	• Mencatat makanan harian
+	• Bikin target kalori (defisit/surplus)
+	• Hitung macronutrient otomatis
+	• Barcode scanner buat gampang input makanan
+Cocok buat:
+Diet / fat loss, bulking, atau siapapun yang mau mengontrol makan dengan detail.
+
+2️⃣ Strava
+			<div class="figure">
+				<img src="assets/images/strava.jpeg" alt="Channel 2" />
+			</div>
+Fungsi Utama:
+Tracking cardio & outdoor activity
+Kenapa penting:
+Bukan cuma lari atau sepeda. Strava bantu lo ngukur performa cardio ‘for real’ – time, pace, distance.
+Kegunaan praktis:
+	• Tracking lari, sepeda, hiking
+	• Pace, speed, waktu, jarak
+	• Komunitas & kompetisi ringan
+	• Logging history latihan
+Cocok buat:
+Siapa pun yang serius di cardio & conditioning, atau yang suka latihan outdoor
+
+3️⃣ Heria Pro (Chris Heria App)
+			<div class="figure">
+				<img src="assets/images/heriapro.png" alt="Channel 3" />
+			</div>
+Fungsi Utama:
+Workout guidance & program khusus
+Kenapa penting:
+Kalau lo suka bodyweight / calisthenics, app ini punya program structured yang progresif & jelas.
+Kegunaan praktis:
+	• Program latihan bertingkat
+	• Video & instruksi teknik
+	• Tracking progress latihan
+	• Fokus calisthenics & mobility
+Cocok buat:
+Bodyweight athlete, pemula sampai intermediate.
+
+
+		
+4️⃣ BurnFit
+			<div class="figure">
+				<img src="assets/images/burnfit.png" alt="Channel 4" />
+			</div>
+Fungsi Utama:
+Tracker kebugaran + habit health
+Kenapa penting:
+Hampir mirip MyFitnessPal, tapi lebih fokus ke habit sehat dan tracking aktivitas.
+Kegunaan praktis:
+	• Hitung kalori dibakar
+	• Catat aktivitas harian
+	• Reminder minum, tidur, langkah
+	• Statistik kebiasaan sehat
+Cocok buat:
+Orang yang mau fokus ke lifestyle shift, bukan sekadar angka.
+
+
+
+
+5️⃣ Camera (Progress Photo App)
+			<div class="figure">
+				<img src="assets/images/camera.png" alt="Channel 5" />
+			</div>
+(Bukan satu app tertentu, ini kategori dan rekomendasi tools yang bagus)
+Fungsi Utama:
+Tracking progress visual
+Kenapa penting:
+Berat badan bisa stagnan, tapi visual berubah justru makin nyata. Foto progress bantu lo tetap termotivasi.
+Rekomendasi App:
+	• Progress Body Tracker
+	• Body Measurement Tracker
+	• FitApp
+	• Simple camera folder + timer mode
+Kegunaan praktis:
+	• Foto harian/mingguan
+	• Bandingkan progress 1–2 minggu
+	• Ukur lingkar tubuh
+	• Selfie yang konsisten tiap angle
+Catatan:
+Pakai lighting yang sama + background yang sama biar lebih jelas perubahan otot.
+		</article>
+	</div>
+	<script>
+		(function setWelcome(){
+			const el=document.querySelector('.welcome');
+			if(!el)return;
+			const profile=JSON.parse(localStorage.getItem('userProfile')||'{}');
+			const name=(profile.name||'YOU').toUpperCase();
+			el.innerHTML=`WELCOME BACK,<br>${name}`;
+		})();
+	</script>
+</body>
+</html>

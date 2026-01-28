@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Notes</title>
+	<style>
+		:root { --white:#FFFFFF; --bg:#0A1223; --card:#2D3240; }
+		*{box-sizing:border-box}
+		body{margin:0;min-height:100vh;background:var(--bg);color:var(--white);font-family:'Segoe UI',Tahoma,Verdana,sans-serif}
+		.header{max-width:1200px;margin:24px auto 16px;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+		.welcome{font-weight:800;letter-spacing:.8px;line-height:1.2}
+		.nav{display:flex;gap:18px;flex-wrap:wrap}
+		.nav a{text-decoration:none;color:#fff;font-weight:700;letter-spacing:.6px;opacity:.9}
+		.nav a:hover{opacity:1}
+		.container{max-width:900px;margin:32px auto 48px;padding:0 24px}
+		.card{background:var(--bg);border:1px solid var(--card);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5);padding:20px}
+		.card h2{margin:0 0 12px;font-size:24px;font-weight:900;letter-spacing:.6px}
+		.note-list{min-height:320px;max-height:600px;overflow-y:auto;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:14px;background:#11182a;display:flex;flex-direction:column;gap:10px}
+		.note-item{border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px;background:rgba(255,255,255,.02);white-space:pre-wrap;line-height:1.6}
+		.note-meta{color:rgba(255,255,255,.7);font-size:12px;margin-bottom:6px;letter-spacing:.4px}
+		.note-empty{color:rgba(255,255,255,.65);font-size:14px}
+	</style>
+</head>
+<body>
+	<header class="header">
+		<div class="welcome">WELCOME BACK,<br>MUHAMMAD NAUFAL N.S.</div>
+		<nav class="nav">
+			<a href="dashboard.html">HOME</a><a href="stats.html">STATS</a><a href="hydration.html">HYDRATION</a><a href="sleep.html">SLEEP</a><a href="steps.html">STEPS</a><a href="meals.html">MEALS</a><a href="work.html">WORK</a><a href="still_on_working.html">ANALYTIC</a><a href="tips.html">TIPS</a><a href="notes.html">NOTES</a>
+		</nav>
+	</header>
+
+	<div class="container">
+		<div class="card">
+			<h2>Saved notes</h2>
+			<div id="notesDisplay" class="note-list" aria-live="polite"></div>
+		</div>
+	</div>
+
+	<script>
+		(function setWelcome(){
+			const el=document.querySelector('.welcome');
+			if(!el)return;
+			const profile=JSON.parse(localStorage.getItem('userProfile')||'{}');
+			const name=(profile.name||'MUHAMMAD NAUFAL N.S.').toUpperCase();
+			el.innerHTML=`WELCOME BACK,<br>${name}`;
+		})();
+
+		const NOTE_LIST_KEY = 'dashboard_notes';
+		const LEGACY_KEY = 'dashboard_note';
+		const box = document.getElementById('notesDisplay');
+		let notes = JSON.parse(localStorage.getItem(NOTE_LIST_KEY) || '[]');
+
+		// Migrate legacy single note if present
+		if (!notes.length) {
+			const legacy = localStorage.getItem(LEGACY_KEY);
+			if (legacy && legacy.trim()) {
+				notes = [{ text: legacy, ts: Date.now() }];
+				localStorage.setItem(NOTE_LIST_KEY, JSON.stringify(notes));
+				localStorage.removeItem(LEGACY_KEY);
+			}
+		}
+
+		if (!notes.length) {
+			box.innerHTML = '<div class="note-empty">No notes saved yet. Go to Dashboard and write in the notes box.</div>';
+		} else {
+			box.innerHTML = '';
+			notes.forEach((note, idx) => {
+				const item = document.createElement('div');
+				item.className = 'note-item';
+				const meta = document.createElement('div');
+				meta.className = 'note-meta';
+				const date = new Date(note.ts || Date.now());
+				meta.textContent = `Note ${idx + 1} • ${date.toLocaleString()}`;
+				const body = document.createElement('div');
+				body.textContent = note.text || '';
+				item.appendChild(meta);
+				item.appendChild(body);
+				box.appendChild(item);
+			});
+		}
+	</script>
+</body>
+</html>
